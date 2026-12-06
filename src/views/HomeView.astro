@@ -70,7 +70,7 @@ const p = isZh ? '/zh' : '';
             <span>{isZh ? '单二进制一键启动（全协议自动嗅探 + 内嵌 Web 管控台）' : 'Single Binary Launch · Multi-Protocol Auto-Sniff + Web Console'}</span>
             <button type="button" class="copy-btn" data-copy-target="hero-cli-cmd">Copy</button>
           </div>
-          <pre id="hero-cli-cmd">aether-broker serve --shards 4 --data-dir /var/lib/aethermq --bind 0.0.0.0:5672 --mqtt-bind 0.0.0.0:1883 --rest-bind 0.0.0.0:9443</pre>
+          <pre id="hero-cli-cmd">aether serve --shards 4 --data-dir /var/lib/aether --bind 0.0.0.0:5672 --mqtt-bind 0.0.0.0:1883 --rest-bind 0.0.0.0:9443</pre>
         </div>
       </div>
 
@@ -88,23 +88,23 @@ const p = isZh ? '/zh' : '';
           <div class="hero-metrics-2x2">
             <div class="metric-card">
               <div class="metric-num cyan">15.08M<span>/s</span></div>
-              <div class="metric-title">{isZh ? '端到端峰值吞吐' : 'E2E Peak Throughput'}</div>
-              <div class="metric-sub">AetherWire UDS · 12.87M TCP</div>
+              <div class="metric-title">{isZh ? 'AetherWire 纯内存极限' : 'AetherWire Peak (RAM)'}</div>
+              <div class="metric-sub">256B Batch64 · UDS (12.87M TCP)</div>
             </div>
             <div class="metric-card">
-              <div class="metric-num ember">66×<span> faster</span></div>
-              <div class="metric-title">{isZh ? 'AMQP 0-9-1 Confirm' : 'vs RabbitMQ 4.4.1'}</div>
-              <div class="metric-sub">2.85M msg/s · P50 0.092 ms</div>
+              <div class="metric-num ember">2.85M<span>/s</span></div>
+              <div class="metric-title">{isZh ? 'AMQP 0-9-1 Confirm (66× RMQ)' : 'AMQP 0-9-1 Confirm (66× RMQ)'}</div>
+              <div class="metric-sub">256B · P50 0.092 ms · 4.41M Async WAL</div>
             </div>
             <div class="metric-card">
               <div class="metric-num green">104.5<span> MiB</span></div>
               <div class="metric-title">{isZh ? '600 MiB 积压峰值 RSS' : 'Peak RSS @ 600 MiB'}</div>
-              <div class="metric-sub">473k/s Replay · 0 CRC Err</div>
+              <div class="metric-sub">473k/s Cold Replay · 0 CRC Err</div>
             </div>
             <div class="metric-card">
               <div class="metric-num">186<span> ms</span></div>
               <div class="metric-title">{isZh ? 'Multi-Raft 自动切主' : 'Multi-Raft Failover'}</div>
-              <div class="metric-sub">SIGKILL · XA 2PC Ready</div>
+              <div class="metric-sub">RPO=0 · 180k/s Sync WAL (POSIX)</div>
             </div>
           </div>
 

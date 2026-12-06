@@ -26,7 +26,7 @@ const modules = [
 
 <BaseLayout
   title={isZh ? '10 模块商业 Web 管控台与 SSH TUI' : '10-Module Commercial Web Console & SSH TUI'}
-  description={isZh ? '探索 AetherMQ 单二进制内嵌的中英双语 10 模块商业管控台、MQTT 5.0 透镜、PostgreSQL 版本回滚以及零依赖 SSH TUI (aether-broker top)。' : 'Explore the embedded bilingual 10-module AetherMQ Web Console, MQTT 5.0 Lens, PostgreSQL version rollback, and zero-dependency SSH TUI.'}
+  description={isZh ? '探索 AetherMQ 单二进制内嵌的中英双语 10 模块商业管控台、MQTT 5.0 透镜、PostgreSQL 版本回滚以及零依赖 SSH TUI (aether top)。' : 'Explore the embedded bilingual 10-module AetherMQ Web Console, MQTT 5.0 Lens, PostgreSQL version rollback, and zero-dependency SSH TUI.'}
   locale={locale}
   activeNav="console"
 >
@@ -36,8 +36,8 @@ const modules = [
       <h1>{isZh ? '不只是监控大屏，而是完整的商业级运维治理台' : 'More Than Monitoring — Complete Commercial Operations & Governance'}</h1>
       <p class="lead">
         {isZh
-          ? '单二进制内置 Web 管控台（:9443/console）与零依赖 ANSI SSH TUI（aether-broker top），从实时 OS 遥测到 RBAC、配置版本回滚与 AI MCP 一站式闭环。'
-          : 'Shipped inside the single broker binary alongside a zero-dependency SSH TUI (aether-broker top), uniting live OS telemetry, protocol lenses, RBAC, PostgreSQL rollback, and AI MCP.'}
+          ? '单二进制内置 Web 管控台（:9443/console）与零依赖 ANSI SSH TUI（aether top），从实时 OS 遥测到 RBAC、配置版本回滚与 AI MCP 一站式闭环。'
+          : 'Shipped inside the single broker binary alongside a zero-dependency SSH TUI (aether top), uniting live OS telemetry, protocol lenses, RBAC, PostgreSQL rollback, and AI MCP.'}
       </p>
     </div>
   </section>
@@ -72,7 +72,7 @@ const modules = [
       <div class="grid-2" style="align-items:center;">
         <div>
           <div class="eyebrow">{isZh ? '无浏览器应急神器' : 'Zero-Dependency Terminal Ops'}</div>
-          <h2 style="margin:0 0 14px;font-size:2rem;color:var(--text-strong);">{isZh ? 'SSH 实时 TUI (aether-broker top) 与脚本化 ctl' : 'Live SSH TUI (aether-broker top) & Scriptable ctl'}</h2>
+          <h2 style="margin:0 0 14px;font-size:2rem;color:var(--text-strong);">{isZh ? 'SSH 实时 TUI (aether top) 与脚本化 ctl' : 'Live SSH TUI (aether top) & Scriptable ctl'}</h2>
           <p style="color:var(--text-muted);margin-bottom:18px;">
             {isZh
               ? '在隔离金融内网或 SSH 跳板机环境下，无需开通浏览器端口即可运行 htop/k9s 风格 6-Tab 实时监控，支持一键清队 [p]、证书热重载 [t]、权限重载 [a] 与 --once 快照巡检。'
@@ -83,20 +83,20 @@ const modules = [
 
         <div class="code-box">
           <div class="code-box-head">
-            <span>SSH Terminal · aether-broker top / ctl</span>
+            <span>SSH Terminal · aether top / ctl</span>
             <button type="button" class="copy-btn" data-copy-target="tui-snippet">Copy</button>
           </div>
           <pre id="tui-snippet">{`# Launch 6-tab live terminal dashboard
-aether-broker top --url http://127.0.0.1:9443 -u admin -p '***'
+aether top --url http://127.0.0.1:9443 -u admin -p '***'
 
 # Validate production aether.json offline (zero side effects)
-aether-broker ctl validate-config /etc/aethermq/aether.json
+aether ctl validate-config /etc/aethermq/aether.json
 
 # Emergency disk-full recovery: purge + instant WAL segment GC
-aether-broker ctl purge BACKLOG.QUEUE
+aether ctl purge BACKLOG.QUEUE
 
 # Planned zero-downtime Multi-Raft leadership transfer
-aether-broker ctl transfer-leader --group 1 --target 2`}</pre>
+aether ctl transfer-leader --group 1 --target 2`}</pre>
         </div>
       </div>
     </div>

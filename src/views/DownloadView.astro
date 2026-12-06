@@ -65,7 +65,7 @@ const p = isZh ? '/zh' : '';
             <span>{isZh ? '1. 启动全协议 Broker + 持久化 WAL + Web 管控台' : '1. Launch Multi-Protocol Broker + WAL + Console'}</span>
             <button type="button" class="copy-btn" data-copy-target="dl-cmd-1">Copy</button>
           </div>
-          <pre id="dl-cmd-1">{`aether-broker serve \\
+          <pre id="dl-cmd-1">{`aether serve \\
   --shards 4 \\
   --data-dir ./aether-data \\
   --sync-mode async \\
@@ -86,10 +86,10 @@ const p = isZh ? '/zh' : '';
 open http://127.0.0.1:9443/console
 
 # Launch zero-dependency SSH TUI dashboard
-aether-broker top --url http://127.0.0.1:9443 -u admin -p 'ChangeMe!2026'
+aether top --url http://127.0.0.1:9443 -u admin -p 'ChangeMe!2026'
 
 # Run built-in E2E AetherWire benchmark right away
-aether-broker bench-wire-e2e --addr 127.0.0.1:5672 --workers 4 --size 256 --duration 5`}</pre>
+aether bench-wire-e2e --addr 127.0.0.1:5672 --workers 4 --size 256 --duration 5`}</pre>
         </div>
       </div>
 

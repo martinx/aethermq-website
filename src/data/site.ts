@@ -178,7 +178,7 @@ export const DOC_NAV: DocNavItem[] = [
   {
     slug: 'operations',
     title: { en: 'Web Console, SSH TUI & Ops SOPs', zh: 'Web 管控台、SSH TUI 与排障手册' },
-    desc: { en: '10-module Console, MQTT Lens, aether-broker top/ctl, and 6 SOPs.', zh: '10 模块管控台、MQTT 透镜、SSH top/ctl 与 6 大排障 SOP。' },
+    desc: { en: '10-module Console, MQTT Lens, aether top/ctl, and 6 SOPs.', zh: '10 模块管控台、MQTT 透镜、SSH top/ctl 与 6 大排障 SOP。' },
   },
   {
     slug: 'security-plugins',

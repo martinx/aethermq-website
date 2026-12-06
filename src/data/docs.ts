@@ -29,7 +29,7 @@ export const DOCS_EN: Record<string, DocContent> = {
         ],
         code: {
           label: 'Shell · Start AetherMQ Broker',
-          body: `aether-broker serve \\
+          body: `aether serve \\
   --shards 4 \\
   --memory-mb 1024 \\
   --data-dir ./aether-data \\
@@ -67,8 +67,8 @@ curl -u admin:ChangeMe!2026 -X DELETE "http://127.0.0.1:9443/api/v1/queues/ORDER
         bullets: [
           'Web Console (10 bilingual modules): http://127.0.0.1:9443/console',
           'Prometheus Metrics: http://127.0.0.1:9443/metrics',
-          'SSH Terminal TUI: aether-broker top --url http://127.0.0.1:9443 -u admin -p ChangeMe!2026',
-          'Offline Config Validator: aether-broker ctl validate-config aether.json',
+          'SSH Terminal TUI: aether top --url http://127.0.0.1:9443 -u admin -p ChangeMe!2026',
+          'Offline Config Validator: aether ctl validate-config aether.json',
         ],
         callout: 'Tip: Pass --uds /tmp/aether.sock on Linux/macOS to enable zero-TCP-stack Unix Domain Socket transport reaching 15M+ msg/s on 4 vCPU.',
       },
@@ -266,7 +266,7 @@ with socket.create_connection(("127.0.0.1", 5672)) as s:
     slug: 'operations',
     title: 'Web Console, SSH TUI & Ops SOPs',
     description: 'Day-2 operational handbook for the 10-module Web Console, MQTT Lens, SSH top TUI, ctl CLI, and incident SOPs.',
-    lead: 'Operate AetherMQ clusters from either the embedded bilingual Web Console (:9443/console) or zero-dependency SSH TUI (aether-broker top) with zero data-plane latency impact.',
+    lead: 'Operate AetherMQ clusters from either the embedded bilingual Web Console (:9443/console) or zero-dependency SSH TUI (aether top) with zero data-plane latency impact.',
     sections: [
       {
         heading: 'Key Telemetry Thresholds & Alerting Rules',
@@ -282,7 +282,7 @@ with socket.create_connection(("127.0.0.1", 5672)) as s:
         },
       },
       {
-        heading: 'SSH TUI Shortcuts (aether-broker top)',
+        heading: 'SSH TUI Shortcuts (aether top)',
         bullets: [
           '[1–6] or [Tab]: Switch between Overview, Queues, Cluster, Plugins/Tx, Policies, and Audit tabs.',
           '[j / k]: Select target queue in the Queues tab.',
@@ -338,14 +338,14 @@ with socket.create_connection(("127.0.0.1", 5672)) as s:
       {
         heading: 'Built-In MCP JSON-RPC 2.0 Server (15 Tools)',
         paragraphs: [
-          'Run aether-broker mcp to expose 15 typed operational tools (cluster health, queue depth inspection, non-destructive Browse, DLQ analysis, Raft status, plugin breaker status, audit query, and controlled remediation) to Claude Desktop, Cursor, or internal AIOps orchestrators.',
+          'Run aether mcp to expose 15 typed operational tools (cluster health, queue depth inspection, non-destructive Browse, DLQ analysis, Raft status, plugin breaker status, audit query, and controlled remediation) to Claude Desktop, Cursor, or internal AIOps orchestrators.',
         ],
         code: {
           label: 'MCP Client Configuration (stdio)',
           body: `{
   "mcpServers": {
     "aethermq": {
-      "command": "aether-broker",
+      "command": "aether",
       "args": ["mcp", "--url", "http://127.0.0.1:9443", "--user", "auditor", "--pass", "***"]
     }
   }
@@ -381,7 +381,7 @@ export const DOCS_ZH: Record<string, DocContent> = {
         ],
         code: {
           label: 'Shell · 启动 AetherMQ 节点',
-          body: `aether-broker serve \\
+          body: `aether serve \\
   --shards 4 \\
   --memory-mb 1024 \\
   --data-dir ./aether-data \\
@@ -419,8 +419,8 @@ curl -u admin:ChangeMe!2026 -X DELETE "http://127.0.0.1:9443/api/v1/queues/ORDER
         bullets: [
           '10 模块中英双语 Web 管控台：http://127.0.0.1:9443/console',
           'Prometheus 指标端点：http://127.0.0.1:9443/metrics',
-          '零依赖 SSH 实时终端：aether-broker top --url http://127.0.0.1:9443 -u admin -p ChangeMe!2026',
-          '离线配置语法校验：aether-broker ctl validate-config aether.json',
+          '零依赖 SSH 实时终端：aether top --url http://127.0.0.1:9443 -u admin -p ChangeMe!2026',
+          '离线配置语法校验：aether ctl validate-config aether.json',
         ],
         callout: '提示：Linux / macOS 同机微服务可传入 --uds /tmp/aether.sock，绕过 TCP 协议栈在 4 核上跑出 1,508 万 msg/s 极限吞吐。',
       },
@@ -615,7 +615,7 @@ with socket.create_connection(("127.0.0.1", 5672)) as s:
     slug: 'operations',
     title: 'Web 管控台、SSH TUI 与排障手册',
     description: '10 模块商业管控台、MQTT 透镜、SSH top 快捷键及生产高频故障排障 SOP。',
-    lead: '通过内嵌中英双语 Web 管控台（:9443/console）或零依赖 SSH TUI（aether-broker top），实现零数据面损耗的日常巡检与应急排障。',
+    lead: '通过内嵌中英双语 Web 管控台（:9443/console）或零依赖 SSH TUI（aether top），实现零数据面损耗的日常巡检与应急排障。',
     sections: [
       {
         heading: '核心指标告警阈值与排障动作',
@@ -631,7 +631,7 @@ with socket.create_connection(("127.0.0.1", 5672)) as s:
         },
       },
       {
-        heading: 'SSH TUI 快捷键速查（aether-broker top）',
+        heading: 'SSH TUI 快捷键速查（aether top）',
         bullets: [
           '[1–6] 或 [Tab]：在 Overview / Queues / Cluster / Plugins+Tx / Policies / Audit 6 大视图间切换。',
           '[j / k]：在队列列表中上下选择目标队列。',
@@ -687,14 +687,14 @@ with socket.create_connection(("127.0.0.1", 5672)) as s:
       {
         heading: '内置 15 工具 MCP JSON-RPC 2.0 服务端',
         paragraphs: [
-          '直接运行 aether-broker mcp 即可暴露 15 个标准化运维与诊断工具（集群健康检查、队列积压分析、无损消息窥探、死信分析、Multi-Raft 状态、插件熔断检查、审计溯源等），全面遵循 RBAC 最小权限边界（推荐为只读巡检 Agent 分配 auditor 账号）。',
+          '直接运行 aether mcp 即可暴露 15 个标准化运维与诊断工具（集群健康检查、队列积压分析、无损消息窥探、死信分析、Multi-Raft 状态、插件熔断检查、审计溯源等），全面遵循 RBAC 最小权限边界（推荐为只读巡检 Agent 分配 auditor 账号）。',
         ],
         code: {
           label: 'MCP 客户端接入配置 (stdio)',
           body: `{
   "mcpServers": {
     "aethermq": {
-      "command": "aether-broker",
+      "command": "aether",
       "args": ["mcp", "--url", "http://127.0.0.1:9443", "--user", "auditor", "--pass", "***"]
     }
   }

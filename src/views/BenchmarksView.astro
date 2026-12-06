@@ -68,17 +68,17 @@ const p = isZh ? '/zh' : '';
           <tbody>
             <tr>
               <td><span class="badge badge-cyan">transient</span></td>
-              <td><strong>AetherWire UDS (Local IPC)</strong></td>
+              <td><strong>AetherWire UDS (Batch64, Pure RAM)</strong></td>
               <td>256 B</td>
               <td><strong>15,085,000 msg/s</strong></td>
-              <td>3,861 MB/s · Zero TCP stack overhead</td>
+              <td>3,861 MB/s · Vectorized FrameBatch(64) over Unix Domain Socket</td>
             </tr>
             <tr>
               <td><span class="badge badge-cyan">transient</span></td>
-              <td><strong>AetherWire TCP</strong></td>
+              <td><strong>AetherWire TCP (Batch64, Pure RAM)</strong></td>
               <td>256 B</td>
               <td><strong>12,869,000 msg/s</strong></td>
-              <td>3,294 MB/s · 16B LE vectorized FrameBatch</td>
+              <td>3,294 MB/s · 16B LE vectorized FrameBatch(64) over TCP</td>
             </tr>
             <tr>
               <td><span class="badge badge-cyan">transient</span></td>
