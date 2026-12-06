@@ -7,9 +7,10 @@ interface Props {
   description: string;
   slug: string;
   locale?: Locale;
+  toc?: { id: string; text: string }[];
 }
 
-const { title, description, slug, locale = 'en' } = Astro.props;
+const { title, description, slug, locale = 'en', toc = [] } = Astro.props;
 const isZh = locale === 'zh';
 const baseDocs = isZh ? '/zh/docs' : '/docs';
 
@@ -77,6 +78,17 @@ const nextDoc = idx >= 0 && idx < DOC_NAV.length - 1 ? DOC_NAV[idx + 1] : null;
         ) : <div />}
       </div>
     </article>
+
+    <aside class="docs-toc" aria-label="On This Page">
+      <div class="docs-toc-title">{isZh ? '本页目录' : 'On This Page'}</div>
+      <ul class="docs-toc-list">
+        {toc.map((item) => (
+          <li>
+            <a href={`#${item.id}`}>{item.text}</a>
+          </li>
+        ))}
+      </ul>
+    </aside>
   </div>
 </BaseLayout>
 
