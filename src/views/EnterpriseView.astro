@@ -1,0 +1,106 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import type { Locale } from '../data/site';
+
+interface Props {
+  locale?: Locale;
+}
+const { locale = 'en' } = Astro.props;
+const isZh = locale === 'zh';
+const p = isZh ? '/zh' : '';
+---
+
+<BaseLayout
+  title={isZh ? '企业版、商业许可与替代方案' : 'Enterprise Editions, Licensing & Migration'}
+  description={isZh ? 'AetherMQ 商业闭源发行版本对比：评估版、企业标准版与金融核心高可用版，助力企业低成本平替 IBM MQ、RabbitMQ 与 EMQX。' : 'Compare AetherMQ commercial editions — Evaluation, Enterprise Standard, and Financial Mission-Critical HA — built to replace IBM MQ, RabbitMQ, and EMQX at lower TCO.'}
+  locale={locale}
+  activeNav="enterprise"
+>
+  <section class="page-hero">
+    <div class="container">
+      <div class="eyebrow"><span class="dot"></span>{isZh ? '商业发行与全球技术支持' : 'Commercial Distribution & Global Support'}</div>
+      <h1>{isZh ? '一套企业许可，削减 70%+ 服务器与商业中间件成本' : 'Cut Broker Infrastructure & Licensing Costs by Over 70%'}</h1>
+      <p class="lead">
+        {isZh
+          ? 'AetherMQ 以商业闭源原生二进制形态交付。单节点性能可替代数十台传统 JVM/Erlang 节点，提供清晰可控的节点级企业订阅与金融级 7×24 SLA。'
+          : 'Delivered as hardened commercial native binaries. Replace dozens of legacy JVM/Erlang nodes and expensive legacy licenses with predictable per-cluster commercial subscriptions.'}
+      </p>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <div class="grid-3">
+        <div class="card edition-card">
+          <span class="badge badge-cyan">{isZh ? '开发与 PoC 压测' : 'Dev & Benchmark PoC'}</span>
+          <h3>{isZh ? '评估试用版 (Evaluation)' : 'Evaluation Edition'}</h3>
+          <div class="price-line">{isZh ? '免费申请' : 'Free Evaluation'}</div>
+          <ul class="feat-list">
+            <li>{isZh ? '全 9 大协议完整功能（单机部署）' : 'All 9 GA protocols (single node)'}</li>
+            <li>{isZh ? '内嵌 10 模块双语 Web 管控台 + SSH TUI' : 'Embedded 10-module Console & SSH TUI'}</li>
+            <li>{isZh ? '双模 WAL 持久化与冷卸载防 OOM' : 'Dual-mode WAL & Cold Offload'}</li>
+            <li>{isZh ? '全套内置压测子命令，自验性能极限' : 'Built-in benchmark CLI for self-verification'}</li>
+            <li>{isZh ? '非生产开发 / 测试 / 压测授权' : 'Non-production dev / QA / PoC license'}</li>
+          </ul>
+          <a href={`${p}/download`} class="btn btn-secondary" style="width:100%;margin-top:auto;">{isZh ? '申请评估包' : 'Request Evaluation'}</a>
+        </div>
+
+        <div class="card edition-card featured">
+          <span class="badge badge-ember">{isZh ? '最受欢迎 · 生产推荐' : 'Most Popular · Production'}</span>
+          <h3>{isZh ? '企业标准版 (Enterprise)' : 'Enterprise Standard'}</h3>
+          <div class="price-line">{isZh ? '按集群 / 节点年度订阅' : 'Per-Cluster Annual Subscription'}</div>
+          <ul class="feat-list">
+            <li>{isZh ? '包含评估版全部能力 + 生产商业授权' : 'Everything in Evaluation + Production License'}</li>
+            <li>{isZh ? 'Multi-Raft 高可用集群（自动选主切主）' : 'Multi-Raft HA Clusters & Planned Failover'}</li>
+            <li>{isZh ? '5 角色 15 权限 RBAC + PostgreSQL 审计/版本回滚' : '5-Role RBAC + PostgreSQL Audit & Rollback'}</li>
+            <li>{isZh ? '三层动态插件（Native .so / Builtin / Webhook）' : '3-Tier Dynamic Plugins (C-ABI / Builtin / Webhook)'}</li>
+            <li>{isZh ? 'TLS 1.3 / mTLS 证书热重载 + 工作日专家 SLA' : 'TLS 1.3/mTLS Hot-Reload + Business SLA'}</li>
+          </ul>
+          <a href={`${p}/contact`} class="btn btn-primary" style="width:100%;margin-top:auto;">{isZh ? '联系获取报价' : 'Contact Sales'}</a>
+        </div>
+
+        <div class="card edition-card">
+          <span class="badge badge-ga">{isZh ? '银行 / 证券 / 政企核心' : 'Banking & Mission-Critical'}</span>
+          <h3>{isZh ? '金融核心版 (Mission-Critical)' : 'Mission-Critical HA'}</h3>
+          <div class="price-line">{isZh ? '定制企业协议 / OEM' : 'Custom Enterprise / OEM'}</div>
+          <ul class="feat-list">
+            <li>{isZh ? '全套金融特性：XA 2PC、IBM MQ FAP、MQMD/CCSID' : 'Full XA 2PC, IBM MQ FAP, MQMD & CCSID'}</li>
+            <li>{isZh ? 'Multi-Raft quorum-disk 跨可用区严格 RPO=0' : 'Multi-AZ quorum-disk Strict RPO=0'}</li>
+            <li>{isZh ? '存量 IBM MQ / RabbitMQ / EMQX 割接护航服务' : 'Dedicated IBM MQ / RabbitMQ Migration Advisory'}</li>
+            <li>{isZh ? '专属内核架构师 7×24 应急响应与安全补丁' : '7×24 Direct Kernel Engineer SLA & Hotfixes'}</li>
+            <li>{isZh ? '支持私有化离线镜像与信创 ARM64/x86_64 定制' : 'Air-gapped ARM64 / x86_64 Packaging & OEM'}</li>
+          </ul>
+          <a href={`${p}/contact`} class="btn btn-secondary" style="width:100%;margin-top:auto;">{isZh ? '预约架构师咨询' : 'Book Architecture Review'}</a>
+        </div>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .edition-card {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .edition-card.featured {
+    border-color: rgba(0, 229, 255, 0.48);
+    box-shadow: 0 20px 54px rgba(0, 229, 255, 0.12);
+  }
+  .price-line {
+    font-size: 1.35rem;
+    font-weight: 800;
+    color: var(--text-strong);
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--border);
+  }
+  .feat-list {
+    margin: 4px 0 18px;
+    padding-left: 18px;
+    color: var(--text);
+    font-size: 0.9rem;
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+  }
+</style>

@@ -1,0 +1,309 @@
+---
+import type { Locale } from '../data/site';
+interface Props {
+  locale?: Locale;
+}
+const { locale = 'en' } = Astro.props;
+const isZh = locale === 'zh';
+---
+
+<div class="console-window">
+  <div class="console-chrome">
+    <div class="chrome-dots">
+      <span class="d-red"></span><span class="d-yellow"></span><span class="d-green"></span>
+    </div>
+    <div class="chrome-url">https://broker.aethermq.internal:9443/console</div>
+    <div class="chrome-badges">
+      <span class="c-pill green">LIVE 2s</span>
+      <span class="c-pill">EN / 中文</span>
+      <span class="c-pill">RBAC: super_admin</span>
+    </div>
+  </div>
+
+  <div class="console-body">
+    <div class="console-nav">
+      <div class="c-nav-item active">{isZh ? '01 总览 & OS 遥测' : '01 Overview & OS'}</div>
+      <div class="c-nav-item">{isZh ? '02 Multi-Raft 集群' : '02 Multi-Raft Cluster'}</div>
+      <div class="c-nav-item">{isZh ? '03 连接 & Kick' : '03 Connections'}</div>
+      <div class="c-nav-item">{isZh ? '04 队列 & 工作台' : '04 Queues & Workbench'}</div>
+      <div class="c-nav-item">{isZh ? '05 拓扑 & MQTT 透镜' : '05 Topology & MQTT Lens'}</div>
+      <div class="c-nav-item">{isZh ? '06 XA / Half 事务' : '06 Transactions'}</div>
+      <div class="c-nav-item">{isZh ? '07 动态插件链' : '07 Dynamic Plugins'}</div>
+      <div class="c-nav-item">{isZh ? '08 策略 & 版本回滚' : '08 Policies & Rollback'}</div>
+      <div class="c-nav-item">{isZh ? '09 RBAC 安全' : '09 RBAC Security'}</div>
+      <div class="c-nav-item">{isZh ? '10 PG 审计 & AI MCP' : '10 PG Audit & AI MCP'}</div>
+    </div>
+
+    <div class="console-main">
+      <div class="c-kpi-row">
+        <div class="c-kpi">
+          <span class="c-kpi-label">{isZh ? '实时发布速率' : 'Publish Rate'}</span>
+          <strong class="c-val cyan">2,846,120 /s</strong>
+          <span class="c-sub">P50 0.092 ms · 0 CRC Err</span>
+        </div>
+        <div class="c-kpi">
+          <span class="c-kpi-label">{isZh ? '活跃连接 / 在途' : 'Connections / In-Flight'}</span>
+          <strong class="c-val">48,920 / 64</strong>
+          <span class="c-sub">MQTT 5 + AMQP + Wire</span>
+        </div>
+        <div class="c-kpi">
+          <span class="c-kpi-label">{isZh ? '宿主机 RSS / 预算' : 'Process RSS / Budget'}</span>
+          <strong class="c-val green">104.5 MiB</strong>
+          <span class="c-sub">CPU 42% · FD 49k / 1M</span>
+        </div>
+        <div class="c-kpi">
+          <span class="c-kpi-label">{isZh ? 'Multi-Raft 状态' : 'Multi-Raft Health'}</span>
+          <strong class="c-val ember">4/4 Leaders</strong>
+          <span class="c-sub">quorum-ram · RPO=0</span>
+        </div>
+      </div>
+
+      <div class="c-panels">
+        <div class="c-panel">
+          <div class="c-panel-head">
+            <span>{isZh ? '全 9 协议实时流量占比' : '9-Protocol Live Traffic'}</span>
+            <span class="c-tag">Single-Port Sniff</span>
+          </div>
+          <div class="c-bars">
+            <div class="c-bar-row"><span>AetherWire</span><div class="c-track"><i style="width:92%;background:#00e5ff"></i></div><b>64%</b></div>
+            <div class="c-bar-row"><span>AMQP 0-9-1</span><div class="c-track"><i style="width:68%;background:#3b82f6"></i></div><b>19%</b></div>
+            <div class="c-bar-row"><span>MQTT 5.0 / WS</span><div class="c-track"><i style="width:48%;background:#10b981"></i></div><b>11%</b></div>
+            <div class="c-bar-row"><span>AMQP 1.0 / MQI</span><div class="c-track"><i style="width:26%;background:#ff6b35"></i></div><b>6%</b></div>
+          </div>
+        </div>
+
+        <div class="c-panel">
+          <div class="c-panel-head">
+            <span>{isZh ? 'PG 配置版本与一键回滚' : 'PG Config Versions & Rollback'}</span>
+            <span class="c-tag green">PostgreSQL</span>
+          </div>
+          <div class="c-ver-list">
+            <div><code>v42</code> <span>policy: PAY.* → durable_sync</span> <em>Active</em></div>
+            <div><code>v41</code> <span>plugin: pii-masker [ORDER.*]</span> <button type="button">Rollback</button></div>
+            <div><code>v40</code> <span>rbac: +auditor_ops (readonly)</span> <button type="button">Rollback</button></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<style>
+  .console-window {
+    border-radius: var(--radius-lg);
+    border: 1px solid rgba(56, 189, 248, 0.28);
+    background: #070d1c;
+    overflow: hidden;
+    box-shadow: 0 28px 80px rgba(0, 0, 0, 0.55);
+    color: #e2e8f0;
+  }
+  .console-chrome {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 11px 16px;
+    background: #0c1428;
+    border-bottom: 1px solid rgba(148, 163, 184, 0.16);
+    flex-wrap: wrap;
+  }
+  .chrome-dots {
+    display: flex;
+    gap: 6px;
+  }
+  .chrome-dots span {
+    width: 10px;
+    height: 10px;
+    border-radius: 999px;
+  }
+  .d-red { background: #ef4444; }
+  .d-yellow { background: #f59e0b; }
+  .d-green { background: #10b981; }
+  .chrome-url {
+    font-family: var(--font-mono);
+    font-size: 0.76rem;
+    color: #94a3b8;
+    background: rgba(15, 23, 42, 0.8);
+    padding: 4px 12px;
+    border-radius: 6px;
+    border: 1px solid rgba(148, 163, 184, 0.15);
+  }
+  .chrome-badges {
+    display: flex;
+    gap: 6px;
+  }
+  .c-pill {
+    font-size: 0.7rem;
+    font-weight: 700;
+    padding: 3px 8px;
+    border-radius: 999px;
+    background: rgba(148, 163, 184, 0.12);
+    color: #cbd5e1;
+  }
+  .c-pill.green {
+    background: rgba(16, 185, 129, 0.18);
+    color: #34d399;
+  }
+  .console-body {
+    display: grid;
+    grid-template-columns: 205px minmax(0, 1fr);
+  }
+  .console-nav {
+    border-right: 1px solid rgba(148, 163, 184, 0.14);
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    background: #091022;
+  }
+  .c-nav-item {
+    font-size: 0.76rem;
+    padding: 7px 10px;
+    border-radius: 7px;
+    color: #94a3b8;
+    font-weight: 600;
+  }
+  .c-nav-item.active {
+    background: rgba(0, 229, 255, 0.14);
+    color: #00e5ff;
+    border: 1px solid rgba(0, 229, 255, 0.28);
+  }
+  .console-main {
+    padding: 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+  .c-kpi-row {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 12px;
+  }
+  .c-kpi {
+    background: #0e172c;
+    border: 1px solid rgba(148, 163, 184, 0.14);
+    border-radius: 10px;
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+  }
+  .c-kpi-label {
+    font-size: 0.72rem;
+    color: #94a3b8;
+  }
+  .c-val {
+    font-size: 1.15rem;
+    font-weight: 800;
+    margin: 4px 0 2px;
+    color: #f8fafc;
+  }
+  .c-val.cyan { color: #00e5ff; }
+  .c-val.green { color: #34d399; }
+  .c-val.ember { color: #ff8c5a; }
+  .c-sub {
+    font-size: 0.7rem;
+    color: #64748b;
+  }
+  .c-panels {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+  }
+  .c-panel {
+    background: #0e172c;
+    border: 1px solid rgba(148, 163, 184, 0.14);
+    border-radius: 10px;
+    padding: 14px;
+  }
+  .c-panel-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 0.8rem;
+    font-weight: 700;
+    margin-bottom: 12px;
+  }
+  .c-tag {
+    font-size: 0.68rem;
+    padding: 2px 7px;
+    border-radius: 5px;
+    background: rgba(56, 189, 248, 0.14);
+    color: #38bdf8;
+  }
+  .c-tag.green {
+    background: rgba(16, 185, 129, 0.14);
+    color: #34d399;
+  }
+  .c-bars {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+  }
+  .c-bar-row {
+    display: grid;
+    grid-template-columns: 98px 1fr 34px;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.75rem;
+    color: #cbd5e1;
+  }
+  .c-track {
+    height: 8px;
+    border-radius: 999px;
+    background: rgba(148, 163, 184, 0.15);
+    overflow: hidden;
+  }
+  .c-track i {
+    display: block;
+    height: 100%;
+    border-radius: 999px;
+  }
+  .c-ver-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    font-size: 0.76rem;
+  }
+  .c-ver-list > div {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 7px 9px;
+    border-radius: 7px;
+    background: rgba(15, 23, 42, 0.85);
+    border: 1px solid rgba(148, 163, 184, 0.12);
+  }
+  .c-ver-list code {
+    color: #00e5ff;
+    font-weight: 700;
+  }
+  .c-ver-list em {
+    font-style: normal;
+    color: #34d399;
+    font-weight: 700;
+  }
+  .c-ver-list button {
+    background: rgba(255, 107, 53, 0.16);
+    color: #fdba74;
+    border: 1px solid rgba(255, 107, 53, 0.35);
+    border-radius: 5px;
+    padding: 2px 8px;
+    font-size: 0.7rem;
+    font-weight: 700;
+  }
+  @media (max-width: 900px) {
+    .console-body {
+      grid-template-columns: 1fr;
+    }
+    .console-nav {
+      display: none;
+    }
+    .c-kpi-row {
+      grid-template-columns: 1fr 1fr;
+    }
+    .c-panels {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

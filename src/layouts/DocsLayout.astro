@@ -1,0 +1,147 @@
+---
+import BaseLayout from './BaseLayout.astro';
+import { DOC_NAV, type Locale } from '../data/site';
+
+interface Props {
+  title: string;
+  description: string;
+  slug: string;
+  locale?: Locale;
+}
+
+const { title, description, slug, locale = 'en' } = Astro.props;
+const isZh = locale === 'zh';
+const baseDocs = isZh ? '/zh/docs' : '/docs';
+
+const idx = DOC_NAV.findIndex((d) => d.slug === slug);
+const prevDoc = idx > 0 ? DOC_NAV[idx - 1] : null;
+const nextDoc = idx >= 0 && idx < DOC_NAV.length - 1 ? DOC_NAV[idx + 1] : null;
+---
+
+<BaseLayout title={`${title} — Docs`} description={description} locale={locale} activeNav="docs">
+  <div class="container docs-shell">
+    <aside class="docs-sidebar" aria-label="Documentation Sidebar">
+      <div class="docs-sidebar-title">
+        {isZh ? 'AetherMQ 公开文档' : 'AetherMQ Documentation'}
+      </div>
+      <ul class="docs-nav-list">
+        {DOC_NAV.map((item) => (
+          <li>
+            <a
+              href={`${baseDocs}/${item.slug}`}
+              class={item.slug === slug ? 'active' : ''}
+            >
+              {isZh ? item.title.zh : item.title.en}
+            </a>
+          </li>
+        ))}
+      </ul>
+
+      <div class="docs-cta-box">
+        <strong>{isZh ? '需要企业版试用包？' : 'Need Enterprise Binaries?'}</strong>
+        <p>
+          {isZh
+            ? '获取 Linux / macOS 单二进制评估包与架构师 1v1 PoC 支持。'
+            : 'Download single-binary evaluation builds or book a PoC architecture review.'}
+        </p>
+        <a href={isZh ? '/zh/download' : '/download'} class="btn btn-primary btn-sm" style="width: 100%;">
+          {isZh ? '获取试用二进制' : 'Get Evaluation Binary'}
+        </a>
+      </div>
+    </aside>
+
+    <article class="docs-article">
+      <div class="docs-breadcrumb">
+        <a href={isZh ? '/zh' : '/'}>{isZh ? '首页' : 'Home'}</a>
+        <span>/</span>
+        <a href={`${baseDocs}/getting-started`}>{isZh ? '文档中心' : 'Docs'}</a>
+        <span>/</span>
+        <span>{title}</span>
+      </div>
+
+      <slot />
+
+      <div class="docs-pager">
+        {prevDoc ? (
+          <a href={`${baseDocs}/${prevDoc.slug}`} class="pager-card">
+            <span class="pager-dir">← {isZh ? '上一篇' : 'Previous'}</span>
+            <strong>{isZh ? prevDoc.title.zh : prevDoc.title.en}</strong>
+          </a>
+        ) : <div />}
+
+        {nextDoc ? (
+          <a href={`${baseDocs}/${nextDoc.slug}`} class="pager-card pager-next">
+            <span class="pager-dir">{isZh ? '下一篇' : 'Next'} →</span>
+            <strong>{isZh ? nextDoc.title.zh : nextDoc.title.en}</strong>
+          </a>
+        ) : <div />}
+      </div>
+    </article>
+  </div>
+</BaseLayout>
+
+<style>
+  .docs-cta-box {
+    margin-top: 22px;
+    padding: 16px;
+    border-radius: 12px;
+    background: rgba(0, 229, 255, 0.06);
+    border: 1px solid rgba(0, 229, 255, 0.22);
+  }
+  .docs-cta-box strong {
+    display: block;
+    font-size: 0.88rem;
+    color: var(--text-strong);
+    margin-bottom: 6px;
+  }
+  .docs-cta-box p {
+    margin: 0 0 12px;
+    font-size: 0.8rem;
+    color: var(--text-muted);
+    line-height: 1.5;
+  }
+  .docs-breadcrumb {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.82rem;
+    color: var(--text-muted);
+    margin-bottom: 18px;
+  }
+  .docs-pager {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin-top: 44px;
+    padding-top: 24px;
+    border-top: 1px solid var(--border);
+  }
+  .pager-card {
+    display: flex;
+    flex-direction: column;
+    padding: 14px 18px;
+    border-radius: 12px;
+    border: 1px solid var(--border);
+    background: var(--bg-card);
+  }
+  .pager-card:hover {
+    border-color: var(--border-strong);
+  }
+  .pager-next {
+    text-align: right;
+  }
+  .pager-dir {
+    font-size: 0.76rem;
+    color: var(--text-muted);
+    margin-bottom: 4px;
+  }
+  .pager-card strong {
+    font-size: 0.94rem;
+    color: var(--text-strong);
+  }
+  @media (max-width: 640px) {
+    .docs-pager {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

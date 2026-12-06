@@ -1,0 +1,101 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import ArchitectureSvg from '../components/ArchitectureSvg.astro';
+import type { Locale } from '../data/site';
+
+interface Props {
+  locale?: Locale;
+}
+const { locale = 'en' } = Astro.props;
+const isZh = locale === 'zh';
+const p = isZh ? '/zh' : '';
+---
+
+<BaseLayout
+  title={isZh ? '底层内核架构深潜' : 'Architecture Deep Dive'}
+  description={isZh ? '深入解析 AetherMQ 的 Shared-Nothing Thread-per-Core 调度、io_uring O_DIRECT WAL、冷索引溢写、MQTT 前缀树、Multi-Raft 与零锁插件链架构。' : 'Inside AetherMQ: Shared-Nothing Thread-per-Core execution, sequential io_uring O_DIRECT WAL, cold index spill, MQTT Segment Trie, Multi-Raft Shard-Groups, and lock-free C-ABI plugins.'}
+  locale={locale}
+  activeNav="architecture"
+>
+  <section class="page-hero">
+    <div class="container">
+      <div class="eyebrow"><span class="dot"></span>{isZh ? '第一性原理系统架构' : 'First-Principles Systems Design'}</div>
+      <h1>{isZh ? '从 CPU L1 缓存到 NVMe 队列深度，消除一切多余抽象' : 'Engineered From CPU Cache Lines Down to NVMe Queues'}</h1>
+      <p class="lead">
+        {isZh
+          ? '传统 JVM 与 Erlang 消息引擎的性能天花板根源于跨核锁争抢、垃圾回收 STW 与多队列随机写放大。AetherMQ 用纯 Rust 重构了从网络嗅探到物理存储的每一微秒。'
+          : 'Legacy brokers hit hard ceilings from global locks, GC pauses, and random I/O amplification. AetherMQ re-engineers every microsecond from socket sniff to NVMe sector alignment.'}
+      </p>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <ArchitectureSvg locale={locale} />
+    </div>
+  </section>
+
+  <section class="section section-alt">
+    <div class="container">
+      <div class="grid-2">
+        <div class="card">
+          <h3>{isZh ? '1. Thread-per-Core 无共享网格' : '1. Shared-Nothing Thread-per-Core Mesh'}</h3>
+          <p>
+            {isZh
+              ? '每个 Shard 绑定独立物理核并持有非 Send 的队列状态机、路由表与连接调度循环。跨核路由走有界无锁 SPSC Ring，无 Mutex、无全局 HashMap 锁、无跨核缓存行弹跳。Linux 下采用每核独立 SO_REUSEPORT 监听，接入层完全线性扩展。'
+              : 'Each shard pins to a CPU core with core-local !Send queue state and routing graphs. Inter-core hops traverse bounded lock-free SPSC rings. On Linux, per-shard SO_REUSEPORT eliminates accept-queue contention.'}
+          </p>
+        </div>
+
+        <div class="card">
+          <h3>{isZh ? '2. 物理顺序 WAL 与逻辑随机索引彻底解耦' : '2. Sequential Physical WAL × Logical Queue Index'}</h3>
+          <p>
+            {isZh
+              ? '每个存储池仅维护单一 64 MiB 顺序追加 WAL 流（每帧带 CRC32C 校验与 4 KiB 扇区对齐），通过自适应微秒级 Group Commit 将并发发布聚合为单次 fdatasync / io_uring 提交。1-Write N-Fanout 彻底消灭 Pub/Sub 写放大。'
+              : 'All queues share sequential 64 MiB WAL segments protected by CRC32C and 4 KiB alignment, coalescing concurrent publishes into microsecond Group Commits. Multicast fanout writes the WAL once and fans out 64B index slots.'}
+          </p>
+        </div>
+
+        <div class="card">
+          <h3>{isZh ? '3. 冷热分离与零活段级联 GC' : '3. Tiered Cold Offload & Cascading Segment GC'}</h3>
+          <p>
+            {isZh
+              ? '热载荷严格受限于 --hot-cache-mb，超出水位自动冷卸载至 WAL 段与 .qidx 索引，消费追赶时流水线预读。每个封闭段维护活跃计数与 oldest_ack_ref，清队（Purge）或 ACK 归零后毫秒级物理回收磁盘空间。'
+              : 'Hot payloads stay strictly capped by --hot-cache-mb; excess backlog spills to WAL segments without growing RSS. Sealed segments track live counts and reclaim disk space immediately upon ACK drain or Purge.'}
+          </p>
+        </div>
+
+        <div class="card">
+          <h3>{isZh ? '4. 热路径零分配动态插件链 (P0–P2)' : '4. Zero-Alloc Lock-Free Plugin Chain'}</h3>
+          <p>
+            {isZh
+              ? '通过 64-bit active_hook_mask 原子位掩码，未挂载插件时 1 条原子读指令直接跳过；挂载插件时利用线程本地 Scratch 缓冲区复用、版本号快照缓存链（零 RwLock/零 Arc 克隆）及 queue_patterns 白名单隔离，将插件开销压至纳秒级。'
+              : 'A 64-bit atomic hook mask skips unhooked stages in a single relaxed load. Active plugins use thread-local scratch buffers, generation-cached immutable chains (zero RwLock), and queue_patterns allowlists.'}
+          </p>
+        </div>
+
+        <div class="card">
+          <h3>{isZh ? '5. 纯 Rust 安全 MQTT 5.0 前缀树引擎' : '5. Safe-Rust MQTT 5.0 Segment Trie Engine'}</h3>
+          <p>
+            {isZh
+              ? '整个 MQTT 协议引擎强制 #![forbid(unsafe_code)]。分段前缀树路由复杂度收敛于 O(主题层级深度)，原生支持 OASIS §4.7.2 $SYS 隔离、$share 轮询共享组、0x8E 原子会话接管与空闲连接缓冲自动收缩（~2 KiB/连接）。'
+              : 'Built with #![forbid(unsafe_code)], routing in O(topic depth) with spec-compliant $SYS isolation, atomic $share round-robin groups, 0x8E session takeover, and idle buffer shrinking (~2 KiB/conn).'}
+          </p>
+        </div>
+
+        <div class="card">
+          <h3>{isZh ? '6. 数据面与控制面物理隔离' : '6. Strict Data-Plane / Control-Plane Isolation'}</h3>
+          <p>
+            {isZh
+              ? '20 桶 Log2 原子延迟直方图（leading_zeros <5ns）、OS 硬件遥测采集、Web 管控台轮询与 PostgreSQL 历史审计异步落库完全旁路隔离，确保大屏监控与运维查询绝不抖动核心交易尾延迟。'
+              : '20-bucket Log2 atomic latency histograms (<5ns), host OS telemetry, Console queries, and PostgreSQL audit/version persistence run completely off the hot path so observability never perturbs tail latency.'}
+          </p>
+        </div>
+      </div>
+
+      <div style="text-align:center;margin-top:36px;">
+        <a href={`${p}/console`} class="btn btn-primary">{isZh ? '查看商业级 Web 管控台与 TUI' : 'Explore Commercial Console & TUI'} →</a>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

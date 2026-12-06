@@ -1,0 +1,19 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+<BaseLayout title="Page Not Found" description="The requested page could not be found on aethermq.com." locale="en">
+  <section class="page-hero" style="text-align:center;min-height:60vh;display:flex;align-items:center;">
+    <div class="container">
+      <div class="eyebrow">404 · Not Found</div>
+      <h1>Route Not Found</h1>
+      <p class="lead" style="margin:0 auto 28px;">
+        The page you requested does not exist on AetherMQ. Jump back to the homepage or documentation center.
+      </p>
+      <div style="display:flex;justify-content:center;gap:12px;flex-wrap:wrap;">
+        <a href="/" class="btn btn-primary">Back to Home</a>
+        <a href="/docs/getting-started" class="btn btn-secondary">Documentation</a>
+        <a href="/zh" class="btn btn-secondary">中文首页</a>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

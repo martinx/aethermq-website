@@ -1,0 +1,106 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { PROTOCOLS, type Locale } from '../data/site';
+
+interface Props {
+  locale?: Locale;
+}
+const { locale = 'en' } = Astro.props;
+const isZh = locale === 'zh';
+const p = isZh ? '/zh' : '';
+---
+
+<BaseLayout
+  title={isZh ? '全 9 大协议兼容矩阵与零拷贝互通' : '9-Protocol Matrix & Cross-Protocol Interoperability'}
+  description={isZh ? 'AetherMQ 原生支持 AMQP 0-9-1、AMQP 1.0/JMS、MQTT 3.1.1/5.0、IBM MQ FAP/REST、Kafka、OpenWire、STOMP 与 AetherWire 并实现内核级零拷贝互通。' : 'Native support for AMQP 0-9-1, AMQP 1.0/JMS, MQTT 3.1.1/5.0, IBM MQ FAP/REST, Kafka Wire, OpenWire, STOMP 1.2, and AetherWire with zero-copy kernel interop.'}
+  locale={locale}
+  activeNav="protocols"
+>
+  <section class="page-hero">
+    <div class="container">
+      <div class="eyebrow"><span class="dot"></span>{isZh ? '全 9 协议 GA · 单口自动嗅探' : '9 GA Protocols · Single-Port Auto-Sniff'}</div>
+      <h1>{isZh ? '一套内核，无损兼容所有主流企业与 IoT 协议' : 'Every Major Messaging Protocol, Native in One Kernel'}</h1>
+      <p class="lead">
+        {isZh
+          ? '无论是存量银行 IBM MQ / ActiveMQ / RabbitMQ 应用，还是全新 MQTT 5.0 车联网与高并发 Kafka/AI 流水线，无需更换客户端即可直连并实现跨协议零拷贝互通。'
+          : 'Connect unmodified RabbitMQ, Qpid JMS, IBM MQ, ActiveMQ, MQTT 5, and Kafka clients directly to AetherMQ — with zero-copy cross-protocol routing and zero external bridge processes.'}
+      </p>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>{isZh ? '协议与版本' : 'Protocol'}</th>
+              <th>{isZh ? '端口与接入' : 'Ports & Transport'}</th>
+              <th>{isZh ? '兼容客户端生态' : 'Client Ecosystem'}</th>
+              <th>{isZh ? '核心特性' : 'Key Capabilities'}</th>
+              <th>{isZh ? '平替目标' : 'Replaces'}</th>
+              <th>{isZh ? '状态' : 'Status'}</th>
+            </tr>
+          </thead>
+          <tbody>
+            {PROTOCOLS.map((proto) => (
+              <tr id={proto.id}>
+                <td><strong>{proto.name}</strong></td>
+                <td><code>{proto.ports}</code></td>
+                <td>{isZh ? proto.ecosystems.zh : proto.ecosystems.en}</td>
+                <td>{isZh ? proto.highlights.zh : proto.highlights.en}</td>
+                <td><strong>{proto.replaces}</strong></td>
+                <td><span class="badge badge-ga">{proto.status}</span></td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section-alt">
+    <div class="container">
+      <div class="section-header">
+        <h2>{isZh ? '内核级跨协议零拷贝互通规则' : 'Zero-Copy Cross-Protocol Interoperability'}</h2>
+        <p>
+          {isZh
+            ? '所有协议在入队瞬间统一封装为 KernelMessage（零 Payload 拷贝，仅共享引用计数 Bytes 切片），支持任意组合生产与消费。'
+            : 'Every inbound frame wraps its payload into a shared reference-counted KernelMessage — zero serialization hops, zero double disk writes.'}
+        </p>
+      </div>
+
+      <div class="grid-3">
+        <div class="card">
+          <h3>AMQP 0-9-1 ↔ AMQP 1.0 / REST / MQI</h3>
+          <p>
+            {isZh
+              ? 'Spring AMQP 发布的持久化消息落入队列后，下游 Apache Qpid JMS、IBM MQ REST 或原生 MQI 均可实时读取并保留 CorrelationId、Priority 与自定义属性。'
+              : 'Messages published via RabbitTemplate or Pika can be consumed in real time by Qpid JMS, IBM MQ REST, or native MQI consumers with full metadata fidelity.'}
+          </p>
+        </div>
+        <div class="card">
+          <h3>MQTT 3.1.1 / 5.0 ↔ Enterprise Queues</h3>
+          <p>
+            {isZh
+              ? 'IoT 设备上报至 MQTT Topic 时，内核自动匹配 amq.topic 绑定或同名队列，零拷贝扇出至 AMQP / REST / AI SSE，UserProperty 与 CorrelationData 自动映射透传。'
+              : 'Device telemetry published over MQTT 5 automatically bridges via amq.topic bindings into enterprise queues for AMQP, REST, or AI SSE consumers with UserProperty mapping.'}
+          </p>
+        </div>
+        <div class="card">
+          <h3>Kafka Wire ↔ AetherWire / Queues</h3>
+          <p>
+            {isZh
+              ? 'Kafka Topic 在统一命名空间中映射为 KAFKA.<topic>，Flink/CDC 写入的数据可直接被 AetherWire 以千万级向量批量帧极速拉取。'
+              : 'Kafka topics map directly to KAFKA.<topic> in the unified namespace, allowing Kafka producers to feed AetherWire or enterprise queue consumers natively.'}
+          </p>
+        </div>
+      </div>
+
+      <div style="text-align:center;margin-top:34px;">
+        <a href={`${p}/docs/protocols`} class="btn btn-primary">{isZh ? '查看各协议接入代码示例' : 'Read Protocol Migration Guides'} →</a>
+        <a href={`${p}/docs/aetherwire`} class="btn btn-secondary" style="margin-left:10px;">AetherWire v1 Spec</a>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

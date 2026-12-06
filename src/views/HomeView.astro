@@ -1,0 +1,482 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import ArchitectureSvg from '../components/ArchitectureSvg.astro';
+import ConsolePreview from '../components/ConsolePreview.astro';
+import { PROTOCOLS, type Locale } from '../data/site';
+
+interface Props {
+  locale?: Locale;
+}
+const { locale = 'en' } = Astro.props;
+const isZh = locale === 'zh';
+const p = isZh ? '/zh' : '';
+---
+
+<BaseLayout
+  title={isZh ? 'AetherMQ — 新一代纯 Rust 无共享全协议企业级消息引擎' : 'AetherMQ — One Rust Kernel. Nine Enterprise Protocols.'}
+  description={
+    isZh
+      ? 'AetherMQ 是纯 Rust 打造的 Shared-Nothing Thread-per-Core 企业级消息中间件，单二进制原生兼容 AMQP 0-9-1/1.0、MQTT 5、Kafka、IBM MQ 与 AetherWire，4 核实测高达 1,508 万 msg/s。'
+      : 'AetherMQ is a pure-Rust Shared-Nothing Thread-per-Core enterprise message broker unifying AMQP 0-9-1/1.0, MQTT 5, Kafka, IBM MQ, and AetherWire in a single zero-GC binary at 15M+ msg/s.'
+  }
+  locale={locale}
+  activeNav="home"
+>
+  <!-- HERO -->
+  <section class="hero">
+    <div class="hero-grid-bg" aria-hidden="true"></div>
+    <div class="container hero-inner">
+      <div class="eyebrow">
+        <span class="dot"></span>
+        {isZh ? 'Enterprise v1.0 GA · 纯 Rust 零 GC · 全 9 大协议原生互通' : 'Enterprise v1.0 GA · Pure Rust · Zero GC · 9 Native Protocols'}
+      </div>
+
+      <h1>
+        {isZh ? (
+          <>
+            一个纯 Rust 零拷贝内核<br />
+            <span class="gradient-text">统一九大企业消息协议</span>
+          </>
+        ) : (
+          <>
+            One Pure-Rust Kernel.<br />
+            <span class="gradient-text">Nine Enterprise Protocols.</span>
+          </>
+        )}
+      </h1>
+
+      <p class="hero-lead">
+        {isZh
+          ? '告别多套割裂的消息集群与 GC 尾延迟抖动。AetherMQ 基于 Shared-Nothing Thread-per-Core 架构，将 RabbitMQ、IBM MQ、ActiveMQ/JMS、EMQX (MQTT 5) 与 Kafka 流融为单一原生二进制，在 4 核机器上跑出千万级吞吐与金融级 RPO=0。'
+          : 'Eliminate fragmented broker fleets and JVM/BEAM tail-latency spikes. Built on a Shared-Nothing Thread-per-Core Rust kernel, AetherMQ unifies RabbitMQ, IBM MQ, JMS/Artemis, MQTT 5 IoT, and Kafka workloads into one ultra-fast commercial binary.'}
+      </p>
+
+      <div class="hero-actions">
+        <a href={`${p}/download`} class="btn btn-primary">
+          {isZh ? '获取单二进制试用包' : 'Get Evaluation Binary'} →
+        </a>
+        <a href={`${p}/benchmarks`} class="btn btn-secondary">
+          {isZh ? '查看 4 核实测基准' : 'Explore 4-vCPU Benchmarks'}
+        </a>
+        <a href={`${p}/docs/getting-started`} class="btn btn-secondary">
+          {isZh ? '阅读公开文档' : 'Read Documentation'}
+        </a>
+      </div>
+
+      <!-- Quick Start Command Strip -->
+      <div class="hero-cmd code-box">
+        <div class="code-box-head">
+          <span>{isZh ? '单二进制一键启动（全协议自动嗅探 + 内嵌 Web 管控台）' : 'Single Binary Launch · Multi-Protocol Auto-Sniff + Embedded Web Console'}</span>
+          <button type="button" class="copy-btn" data-copy-target="hero-cli-cmd">Copy</button>
+        </div>
+        <pre id="hero-cli-cmd">aether-broker serve --shards 4 --data-dir /var/lib/aethermq --bind 0.0.0.0:5672 --mqtt-bind 0.0.0.0:1883 --rest-bind 0.0.0.0:9443</pre>
+      </div>
+
+      <!-- 4 Headline Metrics -->
+      <div class="hero-metrics grid-4">
+        <div class="metric-card">
+          <div class="metric-num cyan">15.08M<span>/s</span></div>
+          <div class="metric-title">{isZh ? '4 vCPU 端到端峰值吞吐' : '4 vCPU E2E Throughput'}</div>
+          <div class="metric-sub">AetherWire UDS · 12.87M/s TCP</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-num ember">66×<span> faster</span></div>
+          <div class="metric-title">{isZh ? 'AMQP 0-9-1 Confirm 碾压' : 'vs RabbitMQ 4.4.1'}</div>
+          <div class="metric-sub">2.85M msg/s · P50 0.092 ms</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-num green">104.5<span> MiB</span></div>
+          <div class="metric-title">{isZh ? '600 MiB 冷积压峰值 RSS' : 'Peak RSS @ 600 MiB Backlog'}</div>
+          <div class="metric-sub">473k/s Cold Replay · 0 CRC Err</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-num">186<span> ms</span></div>
+          <div class="metric-title">{isZh ? 'Multi-Raft SIGKILL 切主' : 'Multi-Raft Auto Failover'}</div>
+          <div class="metric-sub">RPO=0 Quorum · XA 2PC Ready</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CONSOLIDATION STRIP -->
+  <section class="section section-alt">
+    <div class="container">
+      <div class="section-header">
+        <div class="eyebrow">{isZh ? '架构收敛 · 一顶五' : 'Consolidate Your Messaging Stack'}</div>
+        <h2>{isZh ? '一套 AetherMQ，零代码平替五类传统中间件' : 'Replace Five Legacy Broker Clusters With One Binary'}</h2>
+        <p>
+          {isZh
+            ? '无需修改存量业务 SDK，原端口原协议直连，跨协议消息在内核层零拷贝实时互通，大幅降低服务器、许可与运维人力成本。'
+            : 'Keep your existing enterprise SDKs. AetherMQ speaks native wire protocols on standard ports and bridges messages across protocols in zero-copy shared memory.'}
+        </p>
+      </div>
+
+      <div class="grid-3">
+        <div class="card">
+          <div class="icon-box">⚡</div>
+          <h3>{isZh ? '平替 RabbitMQ (AMQP 0-9-1)' : 'Drop-in for RabbitMQ'}</h3>
+          <p>
+            {isZh
+              ? '完整兼容 VHost、Exchange、Bindings、Publisher Confirms、Basic.Qos、DLX 与优先级。同 4 核环境实测 284.6 万/s（P50 0.092ms），领先 RabbitMQ 4.4.1 高达 66 倍。'
+              : 'Full VHost, Exchanges, Publisher Confirms, Basic.Qos, DLX, and priorities. 2.85M msg/s at 0.092 ms P50 on 4 vCPU — 66× RabbitMQ 4.4.1 with zero Erlang GC.'}
+          </p>
+        </div>
+
+        <div class="card">
+          <div class="icon-box">🏦</div>
+          <h3>{isZh ? '平替 IBM MQ & ActiveMQ / JMS' : 'Drop-in for IBM MQ & JMS'}</h3>
+          <p>
+            {isZh
+              ? '原生支持 AMQP 1.0 (Qpid JMS / Jakarta 3.0)、OpenWire、IBM MQ FAP (:1414) 与 REST v1–v3，完整保真 MQMD/RFH2、CorrelId、SQL-92 Selector 与 XA 2PC 分布式事务。'
+              : 'Native AMQP 1.0 (Qpid JMS / Jakarta 3.0), OpenWire, IBM MQ FAP (:1414) & REST v1–v3 with MQMD/RFH2 preservation, CorrelId matching, SQL-92 Selectors, and XA 2PC.'}
+          </p>
+        </div>
+
+        <div class="card">
+          <div class="icon-box">📡</div>
+          <h3>{isZh ? '平替 EMQX & 统一 IoT/流/AI' : 'Drop-in for MQTT IoT, Streams & AI'}</h3>
+          <p>
+            {isZh
+              ? '纯 Rust #![forbid(unsafe_code)] 原生 MQTT 3.1.1 / 5.0 + WebSocket 引擎，空闲缓冲自动收缩，无缝零拷贝桥接 AMQP / Kafka / AI Agent SSE 流与 15 项内置 MCP 工具。'
+              : 'Pure-Rust safe MQTT 3.1.1 / 5.0 + WebSocket with O(depth) Topic Trie, $share groups, 0x8E takeover, Kafka Wire bridge, and built-in AI Agent MCP + SSE streaming.'}
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 9 PROTOCOLS OVERVIEW -->
+  <section class="section">
+    <div class="container">
+      <div class="section-header">
+        <div class="eyebrow">{isZh ? '全协议兼容矩阵' : 'Universal Protocol Matrix'}</div>
+        <h2>{isZh ? '九大主流协议原生 GA，单口自动嗅探零冲突' : '9 Production Protocols. Single-Port Auto-Sniffing.'}</h2>
+        <p>
+          {isZh
+            ? '所有协议共享同一无共享多核内核，任何协议写入的消息均可被其他任意协议实时消费，彻底消灭外部 Bridge 的双倍落盘与延迟放大。'
+            : 'Every protocol terminates directly into the same zero-copy Rust kernel. Publish over MQTT or Kafka and consume instantly over AMQP, REST, or AetherWire.'}
+        </p>
+      </div>
+
+      <div class="grid-3">
+        {PROTOCOLS.map((proto) => (
+          <a href={`${p}/protocols#${proto.id}`} class="card proto-mini">
+            <div class="proto-top">
+              <strong>{proto.name}</strong>
+              <span class="badge badge-ga">{proto.status}</span>
+            </div>
+            <div class="proto-port">{proto.ports}</div>
+            <p>{isZh ? proto.highlights.zh : proto.highlights.en}</p>
+            <div class="proto-replaces">{isZh ? '平替目标：' : 'Replaces: '}<span>{proto.replaces}</span></div>
+          </a>
+        ))}
+      </div>
+
+      <div style="text-align:center;margin-top:34px;">
+        <a href={`${p}/protocols`} class="btn btn-secondary">
+          {isZh ? '查看完整跨协议零拷贝互通矩阵' : 'Inspect Full Cross-Protocol Interop Matrix'} →
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ARCHITECTURE DIAGRAM -->
+  <section class="section section-alt">
+    <div class="container">
+      <div class="section-header">
+        <div class="eyebrow">{isZh ? '硬核系统工程' : 'Systems Engineering First'}</div>
+        <h2>{isZh ? 'Shared-Nothing 多核架构 + io_uring 冷热分层存储' : 'Shared-Nothing Thread-per-Core + Tiered io_uring Storage'}</h2>
+        <p>
+          {isZh
+            ? '热路径零全局锁、零堆分配、零 GC 停顿；物理顺序 WAL 与逻辑随机索引解耦，海量积压内存占用 O(1) 恒定，彻底杜绝 OOM。'
+            : 'Zero global locks, zero GC pauses, and O(1) memory under deep backlogs via sequential O_DIRECT WAL + cold index spill.'}
+        </p>
+      </div>
+
+      <ArchitectureSvg locale={locale} />
+
+      <div style="text-align:center;margin-top:30px;">
+        <a href={`${p}/architecture`} class="btn btn-secondary">
+          {isZh ? '深入了解底层架构设计' : 'Deep Dive into Kernel Architecture'} →
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- BENCHMARK SPOTLIGHT -->
+  <section class="section">
+    <div class="container">
+      <div class="section-header">
+        <div class="eyebrow">{isZh ? '同硬件实测数据' : 'Verified 4-vCPU Linux Benchmarks'}</div>
+        <h2>{isZh ? '不只是快一点，而是物理量级代差' : 'Order-of-Magnitude Performance on Commodity Hardware'}</h2>
+        <p>
+          {isZh
+            ? '以下均为 4 vCPU Linux aarch64 容器内真实端到端闭环压测数据（生产+消费全链路，非空跑单边）。'
+            : 'Measured end-to-end (producer + consumer closed loop) inside an identical 4 vCPU Linux aarch64 container.'}
+        </p>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <h3>{isZh ? 'AMQP 0-9-1 Confirm 吞吐对比 (256B, 4 vCPU)' : 'AMQP 0-9-1 Confirm Throughput (256B, 4 vCPU)'}</h3>
+          <div class="bench-list">
+            <div class="bench-item">
+              <div class="bench-row"><strong>AetherMQ (0 Plugins)</strong><span class="cyan-txt">2,846,000 msg/s · P50 0.092ms</span></div>
+              <div class="bench-bar-track"><div class="bench-bar-fill" style="width:100%"></div></div>
+            </div>
+            <div class="bench-item">
+              <div class="bench-row"><strong>AetherMQ + 2 Chained Plugins (Native + Builtin)</strong><span class="cyan-txt">1,660,000 msg/s</span></div>
+              <div class="bench-bar-track"><div class="bench-bar-fill ember" style="width:58%"></div></div>
+            </div>
+            <div class="bench-item">
+              <div class="bench-row"><strong>RabbitMQ 4.4.1 (Pure RAM, Confirm OFF)</strong><span>42,900 msg/s · P50 718ms</span></div>
+              <div class="bench-bar-track"><div class="bench-bar-fill muted" style="width:3%"></div></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>{isZh ? '全持久性分级吞吐谱系 (AetherWire, 4 vCPU)' : 'Full Durability Tier Spectrum (AetherWire, 4 vCPU)'}</h3>
+          <div class="bench-list">
+            <div class="bench-item">
+              <div class="bench-row"><strong>Transient Pure RAM (UDS / TCP)</strong><span class="cyan-txt">15.08M / 12.87M msg/s</span></div>
+              <div class="bench-bar-track"><div class="bench-bar-fill" style="width:100%"></div></div>
+            </div>
+            <div class="bench-item">
+              <div class="bench-row"><strong>Durable Async WAL (256B / 4KiB)</strong><span class="cyan-txt">4.41M/s · 2,386 MB/s</span></div>
+              <div class="bench-bar-track"><div class="bench-bar-fill" style="width:45%"></div></div>
+            </div>
+            <div class="bench-item">
+              <div class="bench-row"><strong>Durable Sync RPO=0 (POSIX WAL)</strong><span class="ember-txt">180k/s (256B) · 411 MB/s</span></div>
+              <div class="bench-bar-track"><div class="bench-bar-fill ember" style="width:18%"></div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div style="text-align:center;margin-top:32px;">
+        <a href={`${p}/benchmarks`} class="btn btn-primary">
+          {isZh ? '查看完整基准评测报告与方法论' : 'View Full Benchmark Suite & Methodology'} →
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- CONSOLE SHOWCASE -->
+  <section class="section section-alt">
+    <div class="container">
+      <div class="section-header">
+        <div class="eyebrow">{isZh ? '商业级可观测与运维治理' : 'Commercial Console & Observability'}</div>
+        <h2>{isZh ? '单二进制内嵌 10 模块双语管控台 + SSH TUI' : 'Embedded 10-Module Bilingual Console + Zero-Dep SSH TUI'}</h2>
+        <p>
+          {isZh
+            ? '无需额外部署前端服务。内置 OS 硬件遥测、MQTT 5.0 透镜、5 角色标准 RBAC、PostgreSQL 历史审计与配置版本一键回滚、动态插件热插拔与 AI MCP Studio。'
+            : 'Zero external UI servers required. Includes host OS telemetry, MQTT 5.0 Lens, 5-role RBAC, PostgreSQL audit & 1-click config rollback, plugin hot-reload, and AI MCP Studio.'}
+        </p>
+      </div>
+
+      <ConsolePreview locale={locale} />
+
+      <div style="text-align:center;margin-top:32px;">
+        <a href={`${p}/console`} class="btn btn-secondary">
+          {isZh ? '探索全部 10 大管控模块与 SSH TUI' : 'Tour All 10 Console Modules & SSH TUI'} →
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- FINAL CTA -->
+  <section class="section">
+    <div class="container">
+      <div class="cta-banner">
+        <div>
+          <h2>{isZh ? '准备好把消息基础设施提速一个数量级了吗？' : 'Ready to Upgrade Your Core Messaging Infrastructure?'}</h2>
+          <p>
+            {isZh
+              ? '申请 AetherMQ 商业评估二进制包，或预约架构师 1v1 性能 PoC 与存量中间件零改造替换评估。'
+              : 'Request an evaluation binary for Linux/macOS or schedule a live PoC benchmark against your existing RabbitMQ, IBM MQ, or EMQX workloads.'}
+          </p>
+        </div>
+        <div class="cta-btns">
+          <a href={`${p}/download`} class="btn btn-primary">{isZh ? '下载评估包' : 'Get Evaluation Binary'}</a>
+          <a href={`${p}/contact`} class="btn btn-secondary">{isZh ? '联系技术商务' : 'Talk to Architecture Team'}</a>
+        </div>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .hero {
+    position: relative;
+    padding: 136px 0 84px;
+    overflow: hidden;
+    background:
+      radial-gradient(ellipse 68% 52% at 50% -12%, rgba(0, 229, 255, 0.18), transparent 68%),
+      radial-gradient(ellipse 45% 40% at 85% 20%, rgba(255, 107, 53, 0.11), transparent 70%),
+      var(--bg);
+  }
+  .hero-grid-bg {
+    position: absolute;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(148, 163, 184, 0.06) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(148, 163, 184, 0.06) 1px, transparent 1px);
+    background-size: 48px 48px;
+    mask-image: radial-gradient(ellipse 80% 65% at 50% 20%, #000, transparent);
+    pointer-events: none;
+  }
+  .hero-inner {
+    position: relative;
+    text-align: center;
+    max-width: 1080px;
+  }
+  .hero h1 {
+    margin: 0 auto 20px;
+    font-size: clamp(2.45rem, 5.4vw, 4.15rem);
+    font-weight: 850;
+    letter-spacing: -0.04em;
+    line-height: 1.07;
+    color: var(--text-strong);
+  }
+  .hero-lead {
+    margin: 0 auto 30px;
+    max-width: 780px;
+    font-size: clamp(1.02rem, 1.45vw, 1.18rem);
+    color: var(--text-muted);
+    line-height: 1.7;
+  }
+  .hero-actions {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 34px;
+  }
+  .hero-cmd {
+    max-width: 860px;
+    margin: 0 auto 44px;
+    text-align: left;
+  }
+  .hero-metrics {
+    text-align: left;
+  }
+  .metric-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    padding: 20px 22px;
+    backdrop-filter: blur(12px);
+  }
+  .metric-num {
+    font-size: 1.95rem;
+    font-weight: 850;
+    letter-spacing: -0.03em;
+    color: var(--text-strong);
+    line-height: 1.1;
+  }
+  .metric-num span {
+    font-size: 1rem;
+    font-weight: 700;
+    opacity: 0.8;
+  }
+  .metric-num.cyan { color: var(--brand-cyan); }
+  .metric-num.ember { color: var(--brand-ember); }
+  .metric-num.green { color: var(--brand-green); }
+  .metric-title {
+    margin-top: 8px;
+    font-size: 0.9rem;
+    font-weight: 700;
+    color: var(--text-strong);
+  }
+  .metric-sub {
+    margin-top: 3px;
+    font-size: 0.78rem;
+    color: var(--text-muted);
+  }
+  .proto-mini {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .proto-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .proto-top strong {
+    font-size: 1rem;
+    color: var(--text-strong);
+  }
+  .proto-port {
+    font-family: var(--font-mono);
+    font-size: 0.76rem;
+    color: var(--brand-cyan);
+  }
+  .proto-replaces {
+    margin-top: auto;
+    padding-top: 10px;
+    font-size: 0.78rem;
+    color: var(--text-muted);
+    border-top: 1px solid var(--border);
+  }
+  .proto-replaces span {
+    color: var(--text-strong);
+    font-weight: 600;
+  }
+  .bench-list {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    margin-top: 18px;
+  }
+  .bench-row {
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    font-size: 0.86rem;
+    flex-wrap: wrap;
+  }
+  .bench-row strong { color: var(--text-strong); }
+  .cyan-txt { color: var(--brand-cyan); font-weight: 700; font-family: var(--font-mono); }
+  .ember-txt { color: var(--brand-ember); font-weight: 700; font-family: var(--font-mono); }
+  .cta-banner {
+    padding: 44px 48px;
+    border-radius: var(--radius-lg);
+    background:
+      radial-gradient(circle at 85% 20%, rgba(0, 229, 255, 0.16), transparent 55%),
+      linear-gradient(135deg, rgba(15, 23, 42, 0.92), rgba(11, 19, 40, 0.96));
+    border: 1px solid rgba(56, 189, 248, 0.3);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 28px;
+    flex-wrap: wrap;
+  }
+  :global(:root[data-theme='light']) .cta-banner {
+    background:
+      radial-gradient(circle at 85% 20%, rgba(2, 132, 199, 0.1), transparent 55%),
+      linear-gradient(135deg, #f8fafc, #eff6ff);
+  }
+  .cta-banner h2 {
+    margin: 0 0 10px;
+    font-size: 1.75rem;
+    color: var(--text-strong);
+    letter-spacing: -0.025em;
+  }
+  .cta-banner p {
+    margin: 0;
+    max-width: 620px;
+    color: var(--text-muted);
+  }
+  .cta-btns {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  @media (max-width: 720px) {
+    .hero { padding: 112px 0 60px; }
+    .cta-banner { padding: 28px 22px; }
+  }
+</style>

@@ -1,0 +1,156 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import type { Locale } from '../data/site';
+
+interface Props {
+  locale?: Locale;
+}
+const { locale = 'en' } = Astro.props;
+const isZh = locale === 'zh';
+const p = isZh ? '/zh' : '';
+---
+
+<BaseLayout
+  title={isZh ? '实测性能基准报告 (4 vCPU Linux)' : 'Verified 4-vCPU Linux Benchmarks'}
+  description={isZh ? 'AetherMQ 在 4 vCPU Linux aarch64 环境下的全持久性分级吞吐、冷积压防 OOM、插件热路径开销及与 RabbitMQ 4.4.1 同口径实测对比。' : 'End-to-end 4 vCPU Linux aarch64 benchmarks across transient, async WAL, sync RPO=0 WAL, cold backlog anti-OOM, live native plugins, and RabbitMQ 4.4.1.'}
+  locale={locale}
+  activeNav="benchmarks"
+>
+  <section class="page-hero">
+    <div class="container">
+      <div class="eyebrow"><span class="dot"></span>{isZh ? '4 vCPU Linux aarch64 端到端闭环实测' : 'Reproducible End-to-End Benchmarks'}</div>
+      <h1>{isZh ? '真实硬件数据：高达 1,508 万 msg/s 与 66× 吞吐领先' : 'Verified Numbers: 15.08M msg/s & 66× Faster Than RabbitMQ'}</h1>
+      <p class="lead">
+        {isZh
+          ? '拒绝实验室单边注水数据。以下全部基准均在同一 4 vCPU Linux aarch64 Docker 容器中以生产 + 消费全链路 E2E 闭环测得，覆盖纯内存、异步 WAL、强同步 RPO=0、冷积压抗 OOM 与实时动态插件。'
+          : 'No synthetic producer-only tricks. Every metric below is measured end-to-end (publish + consume + ACK) inside an identical 4 vCPU Linux aarch64 container.'}
+      </p>
+    </div>
+  </section>
+
+  <!-- HEAD TO HEAD -->
+  <section class="section">
+    <div class="container">
+      <div class="section-header">
+        <h2>{isZh ? '同环境正面交锋：AetherMQ vs RabbitMQ 4.4.1' : 'Head-to-Head: AetherMQ vs RabbitMQ 4.4.1 (4 vCPU)'}</h2>
+        <p>{isZh ? '相同 4 vCPU 容器、AMQP 0-9-1 协议、256B 载荷、4 并发 E2E 闭环实测。' : 'Same 4 vCPU container, AMQP 0-9-1 wire protocol, 256B payload, 4 workers E2E.'}</p>
+      </div>
+
+      <div class="grid-3" style="margin-bottom:36px;">
+        <div class="card">
+          <div class="badge badge-cyan" style="margin-bottom:10px;">AMQP 0-9-1 Confirm</div>
+          <h3>2,846,000 msg/s</h3>
+          <p>{isZh ? 'P50 延迟仅 0.092 ms。同环境 RabbitMQ 4.4.1 纯内存关闭 Confirm 最高仅 42,900 msg/s（CPU 378%，P50 718 ms）——吞吐领先 66.3 倍，延迟低 7,800 倍。' : '0.092 ms P50 latency. RabbitMQ 4.4.1 caps at 42,900 msg/s (378% CPU, 718 ms P50) even with Confirms OFF — 66.3× higher throughput.'}</p>
+        </div>
+        <div class="card">
+          <div class="badge badge-ember" style="margin-bottom:10px;">Live Native .so + Builtin</div>
+          <h3>1,660,000 msg/s</h3>
+          <p>{isZh ? '串联 2 个全量扫描插件（Native C-ABI .so + Builtin 脱敏）仍保持 166 万/s；通过 queue_patterns 隔离后，未命中队列几乎零开销直通。' : 'Even with 2 chained full-scan plugins (Native C-ABI .so + Builtin PII masker), throughput sustains 1.66M msg/s; non-matching queues bypass with zero cost.'}</p>
+        </div>
+        <div class="card">
+          <div class="badge badge-ga" style="margin-bottom:10px;">Cold-Backlog Anti-OOM</div>
+          <h3>104.5 MiB Peak RSS</h3>
+          <p>{isZh ? '在 --memory-mb 256 --hot-cache-mb 4 严苛限制下注入 600 MiB 深度积压：峰值常驻内存 VmHWM 仅 104.5 MiB，冷读泄洪 47.3 万/s (1,846 MB/s)，CRC Err = 0。' : 'Injecting 600 MiB backlog under --memory-mb 256 --hot-cache-mb 4 keeps peak RSS at 104.5 MiB and replays at 473k msg/s (1,846 MB/s) with 0 CRC errors.'}</p>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>{isZh ? '持久性分级' : 'Durability Tier'}</th>
+              <th>{isZh ? '协议与测试场景' : 'Protocol & Workload'}</th>
+              <th>{isZh ? '载荷' : 'Payload'}</th>
+              <th>{isZh ? '实测吞吐' : 'Throughput'}</th>
+              <th>{isZh ? '带宽 / 延迟 / 备注' : 'Bandwidth / Latency / Notes'}</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><span class="badge badge-cyan">transient</span></td>
+              <td><strong>AetherWire UDS (Local IPC)</strong></td>
+              <td>256 B</td>
+              <td><strong>15,085,000 msg/s</strong></td>
+              <td>3,861 MB/s · Zero TCP stack overhead</td>
+            </tr>
+            <tr>
+              <td><span class="badge badge-cyan">transient</span></td>
+              <td><strong>AetherWire TCP</strong></td>
+              <td>256 B</td>
+              <td><strong>12,869,000 msg/s</strong></td>
+              <td>3,294 MB/s · 16B LE vectorized FrameBatch</td>
+            </tr>
+            <tr>
+              <td><span class="badge badge-cyan">transient</span></td>
+              <td><strong>AMQP 0-9-1 Confirm E2E (0 Plugins)</strong></td>
+              <td>256 B</td>
+              <td><strong>2,846,000 msg/s</strong></td>
+              <td>P50 0.092 ms · 66.3× RabbitMQ 4.4.1</td>
+            </tr>
+            <tr>
+              <td><span class="badge badge-cyan">transient</span></td>
+              <td><strong>AMQP 0-9-1 Confirm + 1 Native .so</strong></td>
+              <td>256 B</td>
+              <td><strong>1,582,000 msg/s</strong></td>
+              <td>P50 0.150 ms · Thread-local zero-alloc FFI scratch</td>
+            </tr>
+            <tr>
+              <td><span class="badge badge-cyan">transient</span></td>
+              <td><strong>AMQP 1.0 E2E</strong></td>
+              <td>256 B / 4 KiB</td>
+              <td><strong>1,811,000 / 1,045,000 msg/s</strong></td>
+              <td>Up to 4.2 GB/s payload throughput</td>
+            </tr>
+            <tr>
+              <td><span class="badge badge-cyan">transient</span></td>
+              <td><strong>HTTP REST v3 (POST + DELETE)</strong></td>
+              <td>1 KiB</td>
+              <td><strong>57,800 msg/s</strong></td>
+              <td>P99 0.099 ms · SIMD httparse Keep-Alive</td>
+            </tr>
+            <tr>
+              <td><span class="badge badge-ga">durable_async</span></td>
+              <td><strong>AetherWire Sequential WAL</strong></td>
+              <td>256 B / 4 KiB</td>
+              <td><strong>4,413,000 / 611,000 msg/s</strong></td>
+              <td>2,386 MB/s sequential WAL write</td>
+            </tr>
+            <tr>
+              <td><span class="badge badge-ga">durable_async</span></td>
+              <td><strong>AMQP 1.0 Sequential WAL</strong></td>
+              <td>256 B</td>
+              <td><strong>741,000 msg/s</strong></td>
+              <td>Sub-millisecond async persistence + Cold Offload</td>
+            </tr>
+            <tr>
+              <td><span class="badge badge-ember">durable_sync</span></td>
+              <td><strong>AetherWire RPO=0 POSIX WAL</strong></td>
+              <td>256 B / 4 KiB</td>
+              <td><strong>180,000 / 105,000 msg/s</strong></td>
+              <td>411 MB/s strict fdatasync (bare-metal NVMe io_uring higher)</td>
+            </tr>
+            <tr>
+              <td><span class="badge badge-ember">durable_sync</span></td>
+              <td><strong>AMQP 1.0 RPO=0 POSIX WAL</strong></td>
+              <td>256 B / 4 KiB</td>
+              <td><strong>28,000 / 26,000 msg/s</strong></td>
+              <td>Strict zero-data-loss durability</td>
+            </tr>
+            <tr>
+              <td><span class="badge badge-ga">HA Multi-Raft</span></td>
+              <td><strong>3-Node SIGKILL Leader Failover</strong></td>
+              <td>Cluster HA</td>
+              <td><strong>186 ms failover</strong></td>
+              <td>Zero message loss (RPO=0) across Shard-Groups</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div style="text-align:center;margin-top:34px;">
+        <a href={`${p}/docs/durability`} class="btn btn-primary">{isZh ? '查看容量规划与持久性选型指南' : 'Read Durability & Sizing Guide'} →</a>
+        <a href={`${p}/download`} class="btn btn-secondary" style="margin-left:10px;">{isZh ? '申请本机自测二进制' : 'Run Benchmarks Yourself'}</a>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

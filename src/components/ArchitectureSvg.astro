@@ -1,0 +1,131 @@
+---
+import type { Locale } from '../data/site';
+interface Props {
+  locale?: Locale;
+}
+const { locale = 'en' } = Astro.props;
+const isZh = locale === 'zh';
+---
+
+<div class="arch-diagram-wrap">
+  <svg viewBox="0 0 1080 420" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="AetherMQ Shared-Nothing Architecture">
+    <defs>
+      <linearGradient id="arch-cyan" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0%" stop-color="#00E5FF" stop-opacity="0.22"/>
+        <stop offset="100%" stop-color="#2563EB" stop-opacity="0.08"/>
+      </linearGradient>
+      <linearGradient id="arch-ember" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0%" stop-color="#FF6B35" stop-opacity="0.22"/>
+        <stop offset="100%" stop-color="#F59E0B" stop-opacity="0.08"/>
+      </linearGradient>
+      <linearGradient id="arch-green" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0%" stop-color="#10B981" stop-opacity="0.2"/>
+        <stop offset="100%" stop-color="#06B6D4" stop-opacity="0.08"/>
+      </linearGradient>
+    </defs>
+
+    <!-- Layer 1: 9 Protocols -->
+    <rect x="16" y="24" width="236" height="372" rx="16" fill="url(#arch-cyan)" stroke="#38BDF8" stroke-opacity="0.4" stroke-width="1.5"/>
+    <text x="34" y="54" fill="#38BDF8" font-size="13" font-weight="800" letter-spacing="0.06em">
+      {isZh ? '接入层 · 全 9 大协议 GA' : 'INGRESS · 9 PROTOCOLS GA'}
+    </text>
+    <text x="34" y="74" fill="#94A3B8" font-size="11">
+      {isZh ? '单口自动嗅探 :5672 / TLS 1.3 / UDS' : 'Auto-Sniff :5672 · TLS 1.3 · UDS'}
+    </text>
+
+    {[
+      'AMQP 0-9-1 (RabbitMQ)',
+      'AMQP 1.0 + JMS 2.0 / 3.0',
+      'MQTT 3.1.1 / 5.0 + WS',
+      'IBM MQ FAP (:1414) + REST',
+      'Kafka Wire (:9092)',
+      'AetherWire v1 (16B LE)',
+      'OpenWire (:61616) / STOMP',
+      'AI MCP (15 Tools) + SSE',
+    ].map((label, i) => (
+      <g transform={`translate(32, ${92 + i * 36})`}>
+        <rect width="204" height="28" rx="7" fill="#0F172A" stroke="#334155" stroke-width="1"/>
+        <circle cx="14" cy="14" r="3.5" fill={i === 5 ? '#FF6B35' : '#00E5FF'}/>
+        <text x="26" y="18" fill="#E2E8F0" font-size="11.5" font-weight="600">{label}</text>
+      </g>
+    ))}
+
+    <!-- Arrows L1 -> L2 -->
+    <path d="M252 135 H302 M252 210 H302 M252 285 H302" stroke="#38BDF8" stroke-width="2" stroke-dasharray="4 4"/>
+    <polygon points="304,135 296,130 296,140" fill="#38BDF8"/>
+    <polygon points="304,210 296,205 296,215" fill="#38BDF8"/>
+    <polygon points="304,285 296,280 296,290" fill="#38BDF8"/>
+
+    <!-- Layer 2: Shared-Nothing Thread-per-Core -->
+    <rect x="306" y="24" width="444" height="372" rx="16" fill="#0B1325" stroke="#6366F1" stroke-opacity="0.48" stroke-width="1.5"/>
+    <text x="328" y="54" fill="#A5B4FC" font-size="13" font-weight="800" letter-spacing="0.06em">
+      {isZh ? '核心层 · SHARED-NOTHING 多核无锁引擎' : 'CORE · SHARED-NOTHING THREAD-PER-CORE'}
+    </text>
+    <text x="328" y="74" fill="#94A3B8" font-size="11">
+      {isZh ? '每核独享队列状态机 · 无全局锁 · 零拷贝 Bytes · SPSC 无锁网格' : 'Core-pinned !Send State Machines · Zero Global Locks · Lock-Free SPSC Mesh'}
+    </text>
+
+    {[0, 1, 2, 3].map((s) => (
+      <g transform={`translate(${326 + (s % 2) * 206}, ${92 + Math.floor(s / 2) * 112})`}>
+        <rect width="194" height="98" rx="11" fill="#0F172A" stroke="#38BDF8" stroke-opacity="0.32" stroke-width="1.2"/>
+        <text x="14" y="24" fill="#00E5FF" font-size="12" font-weight="800">SHARD {s} (CPU Core {s})</text>
+        <text x="14" y="44" fill="#CBD5E1" font-size="10.5">• 64B QueueIndex + Priority 0..9</text>
+        <text x="14" y="61" fill="#CBD5E1" font-size="10.5">• MQTT Trie / AMQP RCU Graph</text>
+        <text x="14" y="78" fill="#FF8C5A" font-size="10.5">• Zero-Lock C-ABI Plugin Chain</text>
+      </g>
+    ))}
+
+    <!-- Governance Strip inside Core -->
+    <rect x="326" y="318" width="400" height="58" rx="11" fill="url(#arch-ember)" stroke="#FF6B35" stroke-opacity="0.45" stroke-width="1.2"/>
+    <text x="342" y="341" fill="#FDBA74" font-size="12" font-weight="800">
+      {isZh ? '零损耗治理与控制面隔离' : 'ZERO-OVERHEAD GOVERNANCE & ISOLATED CONTROL PLANE'}
+    </text>
+    <text x="342" y="361" fill="#E2E8F0" font-size="10.8">
+      {isZh ? '64-bit Hook 位掩码 · 5 角色 15 权限 RBAC · 20 桶 Log2 (<5ns) · PG 审计/回滚' : '64-bit Hook Mask · 5-Role RBAC · 20-Bucket Log2 (<5ns) · PG Audit & Rollback'}
+    </text>
+
+    <!-- Arrows L2 -> L3 -->
+    <path d="M750 130 H796 M750 280 H796" stroke="#10B981" stroke-width="2" stroke-dasharray="4 4"/>
+    <polygon points="798,130 790,125 790,135" fill="#10B981"/>
+    <polygon points="798,280 790,275 790,285" fill="#10B981"/>
+
+    <!-- Layer 3: Storage & HA -->
+    <rect x="800" y="24" width="264" height="178" rx="16" fill="url(#arch-green)" stroke="#10B981" stroke-opacity="0.45" stroke-width="1.5"/>
+    <text x="820" y="54" fill="#34D399" font-size="13" font-weight="800">
+      {isZh ? '双模顺序 WAL 与冷卸载' : 'DUAL-MODE WAL & COLD SPILL'}
+    </text>
+    <text x="820" y="80" fill="#E2E8F0" font-size="11.5">• Linux io_uring + O_DIRECT DMA</text>
+    <text x="820" y="102" fill="#E2E8F0" font-size="11.5">• Adaptive Group Commit (RPO=0)</text>
+    <text x="820" y="124" fill="#E2E8F0" font-size="11.5">• .qidx Cold Spill (O(1) RAM)</text>
+    <text x="820" y="146" fill="#E2E8F0" font-size="11.5">• CRC32C Checksum + Cascading GC</text>
+    <text x="820" y="168" fill="#A7F3D0" font-size="11.5">• Multi-Profile Physical Disk Pools</text>
+
+    <rect x="800" y="218" width="264" height="178" rx="16" fill="#0F172A" stroke="#38BDF8" stroke-opacity="0.4" stroke-width="1.5"/>
+    <text x="820" y="248" fill="#38BDF8" font-size="13" font-weight="800">
+      {isZh ? 'MULTI-RAFT 高可用与 XA 事务' : 'MULTI-RAFT HA & XA 2PC'}
+    </text>
+    <text x="820" y="274" fill="#E2E8F0" font-size="11.5">• Group 0 Metadata + N Shard-Groups</text>
+    <text x="820" y="296" fill="#E2E8F0" font-size="11.5">• quorum-ram / quorum-disk RPO=0</text>
+    <text x="820" y="318" fill="#E2E8F0" font-size="11.5">• 186 ms SIGKILL Auto Failover</text>
+    <text x="820" y="340" fill="#E2E8F0" font-size="11.5">• XA 2PC + RocketMQ Half-Message</text>
+    <text x="820" y="362" fill="#93C5FD" font-size="11.5">• Heuristic Admin Resolution</text>
+  </svg>
+</div>
+
+<style>
+  .arch-diagram-wrap {
+    width: 100%;
+    overflow-x: auto;
+    border-radius: var(--radius-lg);
+    border: 1px solid var(--border);
+    background: #060b16;
+    padding: 16px;
+    box-shadow: var(--shadow-lg);
+  }
+  .arch-diagram-wrap svg {
+    width: 100%;
+    min-width: 780px;
+    height: auto;
+    display: block;
+  }
+</style>

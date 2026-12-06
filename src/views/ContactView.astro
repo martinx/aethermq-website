@@ -1,0 +1,179 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { SITE_META, type Locale } from '../data/site';
+
+interface Props {
+  locale?: Locale;
+}
+const { locale = 'en' } = Astro.props;
+const isZh = locale === 'zh';
+---
+
+<BaseLayout
+  title={isZh ? '联系商务与架构团队' : 'Contact Sales & Architecture Team'}
+  description={isZh ? '联系 AetherMQ 团队申请商业评估二进制、预约性能 PoC、探讨 IBM MQ / RabbitMQ / EMQX 替换或安全响应。' : 'Contact the AetherMQ team for evaluation binaries, live PoC benchmarks, enterprise licensing, OEM inquiries, or security advisories.'}
+  locale={locale}
+  activeNav="contact"
+>
+  <section class="page-hero">
+    <div class="container">
+      <div class="eyebrow"><span class="dot"></span>{isZh ? '全球企业支持' : 'Global Enterprise Engagement'}</div>
+      <h1>{isZh ? '与内核架构师直接对话' : 'Talk Directly With Our Kernel Architects'}</h1>
+      <p class="lead">
+        {isZh
+          ? '无论是评估单机/集群二进制包、设计金融核心 IBM MQ / RabbitMQ 零停机迁移方案，还是探讨 OEM 合作，我们通常在 1 个工作日内响应。'
+          : 'Whether you are evaluating AetherMQ binaries, planning a zero-downtime migration from IBM MQ / RabbitMQ / EMQX, or exploring OEM licensing, our engineers respond within one business day.'}
+      </p>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container grid-2" style="align-items:start;">
+      <div class="card">
+        <h3>{isZh ? '提交 PoC / 试用包申请单' : 'Request Evaluation / PoC Brief'}</h3>
+        <p style="margin-bottom:18px;">
+          {isZh ? '填写下方信息后可一键唤起邮件客户端，或复制结构化申请模板发送至 ' : 'Fill out your workload details to open a pre-filled email or copy a structured inquiry to '}
+          <code>{SITE_META.email}</code>.
+        </p>
+
+        <form id="aether-contact-form" class="contact-form">
+          <label>
+            <span>{isZh ? '姓名 / 称呼' : 'Your Name'}</span>
+            <input type="text" name="name" required placeholder={isZh ? '如：张工 / Alex Chen' : 'Alex Chen'} />
+          </label>
+          <label>
+            <span>{isZh ? '企业邮箱' : 'Work Email'}</span>
+            <input type="email" name="email" required placeholder="name@company.com" />
+          </label>
+          <label>
+            <span>{isZh ? '公司 / 组织' : 'Company / Organization'}</span>
+            <input type="text" name="company" required placeholder={isZh ? '公司名称' : 'Acme Financial Corp'} />
+          </label>
+          <label>
+            <span>{isZh ? '主要场景 / 替换目标' : 'Primary Use Case / Migration Target'}</span>
+            <select name="usecase">
+              <option value="Evaluation Binary (Linux / macOS)">{isZh ? '申请评估二进制包 (Linux / macOS)' : 'Evaluation Binary (Linux / macOS)'}</option>
+              <option value="RabbitMQ / AMQP Replacement">{isZh ? 'RabbitMQ / AMQP 0-9-1 高性能平替' : 'RabbitMQ / AMQP 0-9-1 Replacement'}</option>
+              <option value="IBM MQ / ActiveMQ JMS Migration">{isZh ? 'IBM MQ / ActiveMQ / JMS 金融替换' : 'IBM MQ / ActiveMQ / JMS Migration'}</option>
+              <option value="MQTT 5 IoT / Unified Messaging">{isZh ? 'EMQX / MQTT 5.0 物联网与统一消息' : 'EMQX / MQTT 5.0 IoT Consolidation'}</option>
+              <option value="Enterprise License / OEM">{isZh ? '企业商业许可 / 7×24 SLA / OEM' : 'Enterprise Licensing / 7×24 SLA / OEM'}</option>
+            </select>
+          </label>
+          <label>
+            <span>{isZh ? '规模与需求简述' : 'Workload Details (Protocols, Msg/s, Durability)'}</span>
+            <textarea name="notes" rows="4" placeholder={isZh ? '如：4 节点集群、主要协议 AMQP 0-9-1 + MQTT 5、峰值 20 万/s、需要 RPO=0 与 RBAC 审计...' : 'e.g., 3-node cluster, AMQP 0-9-1 + MQTT 5, 200k msg/s peak, RPO=0 & RBAC audit...'}></textarea>
+          </label>
+
+          <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:6px;">
+            <button type="submit" class="btn btn-primary">{isZh ? '发送邮件申请' : 'Send via Email'}</button>
+            <button type="button" id="copy-inquiry-btn" class="btn btn-secondary">{isZh ? '复制结构化内容' : 'Copy Structured Brief'}</button>
+          </div>
+          <div id="form-feedback" class="form-feedback" aria-live="polite"></div>
+        </form>
+      </div>
+
+      <div style="display:flex;flex-direction:column;gap:20px;">
+        <div class="card">
+          <h3>{isZh ? '商务与评估通道' : 'Sales & Evaluation'}</h3>
+          <p>{isZh ? '评估包分发、PoC 压测支持、企业年度订阅与 OEM 合作：' : 'Evaluation binaries, PoC engineering, annual subscriptions, and OEM partnerships:'}</p>
+          <p style="margin-top:10px;"><a href={`mailto:${SITE_META.email}`}><strong>{SITE_META.email}</strong></a></p>
+        </div>
+
+        <div class="card">
+          <h3>{isZh ? '安全响应中心 (PSIRT)' : 'Security Advisory (PSIRT)'}</h3>
+          <p>{isZh ? '安全漏洞负责任披露、mTLS/RBAC 合规审计报告与 CVE 咨询：' : 'Responsible vulnerability disclosure, RBAC/mTLS compliance documentation, and CVE inquiries:'}</p>
+          <p style="margin-top:10px;"><a href={`mailto:${SITE_META.securityEmail}`}><strong>{SITE_META.securityEmail}</strong></a></p>
+        </div>
+
+        <div class="card">
+          <h3>{isZh ? '全球交付与支持覆盖' : 'Global Delivery & Coverage'}</h3>
+          <p>
+            {isZh
+              ? '支持中/英双语架构咨询、离线私有化部署交付（Linux x86_64 / ARM64 / 信创平台）以及基于实机数据的性能验收。'
+              : 'Bilingual EN/ZH engineering support, air-gapped enterprise deployments (Linux x86_64 / ARM64), and reproducible benchmark acceptance testing.'}
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<script is:inline define:vars={{ salesEmail: SITE_META.email }}>
+  (function () {
+    var form = document.getElementById('aether-contact-form');
+    var copyBtn = document.getElementById('copy-inquiry-btn');
+    var fb = document.getElementById('form-feedback');
+
+    function buildText() {
+      var fd = new FormData(form);
+      return [
+        'Name: ' + (fd.get('name') || ''),
+        'Email: ' + (fd.get('email') || ''),
+        'Company: ' + (fd.get('company') || ''),
+        'Use Case: ' + (fd.get('usecase') || ''),
+        'Notes: ' + (fd.get('notes') || ''),
+      ].join('\n');
+    }
+
+    if (form) {
+      form.addEventListener('submit', function (e) {
+        e.preventDefault();
+        var fd = new FormData(form);
+        var subject = encodeURIComponent('[AetherMQ Inquiry] ' + (fd.get('usecase') || 'Evaluation') + ' - ' + (fd.get('company') || ''));
+        var body = encodeURIComponent(buildText());
+        window.location.href = 'mailto:' + salesEmail + '?subject=' + subject + '&body=' + body;
+        if (fb) fb.textContent = 'Opening email client for ' + salesEmail + '...';
+      });
+    }
+
+    if (copyBtn && form) {
+      copyBtn.addEventListener('click', function () {
+        if (navigator.clipboard) {
+          navigator.clipboard.writeText(buildText());
+          if (fb) fb.textContent = 'Inquiry copied to clipboard! Send it to ' + salesEmail;
+        }
+      });
+    }
+  })();
+</script>
+
+<style>
+  .contact-form {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .contact-form label {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .contact-form span {
+    font-size: 0.84rem;
+    font-weight: 700;
+    color: var(--text-strong);
+  }
+  .contact-form input,
+  .contact-form select,
+  .contact-form textarea {
+    width: 100%;
+    padding: 10px 13px;
+    border-radius: 9px;
+    border: 1px solid var(--border);
+    background: var(--bg-elevated);
+    color: var(--text-strong);
+    font-family: var(--font-sans);
+    font-size: 0.92rem;
+  }
+  .contact-form input:focus,
+  .contact-form select:focus,
+  .contact-form textarea:focus {
+    outline: none;
+    border-color: var(--brand-cyan);
+  }
+  .form-feedback {
+    font-size: 0.84rem;
+    color: var(--brand-green);
+    min-height: 20px;
+  }
+</style>

@@ -1,0 +1,106 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { SITE_META, type Locale } from '../data/site';
+
+interface Props {
+  locale?: Locale;
+}
+const { locale = 'en' } = Astro.props;
+const isZh = locale === 'zh';
+const p = isZh ? '/zh' : '';
+---
+
+<BaseLayout
+  title={isZh ? '获取与快速部署 AetherMQ' : 'Get Started & Evaluation Binaries'}
+  description={isZh ? '获取 AetherMQ Linux x86_64/ARM64 与 macOS 单二进制发行包，60 秒启动全 9 协议消息引擎与内嵌 Web 管控台。' : 'Obtain AetherMQ commercial evaluation binaries for Linux x86_64/ARM64 and macOS Apple Silicon, and launch all 9 protocols in 60 seconds.'}
+  locale={locale}
+  activeNav="download"
+>
+  <section class="page-hero">
+    <div class="container">
+      <div class="eyebrow"><span class="dot"></span>{isZh ? '单一原生二进制 · 零 JVM · 零 Erlang 运行时' : 'Single Native Binary · Zero JVM · Zero Erlang'}</div>
+      <h1>{isZh ? '60 秒启动你的第一个 AetherMQ 节点' : 'Launch Your First AetherMQ Node in 60 Seconds'}</h1>
+      <p class="lead">
+        {isZh
+          ? 'AetherMQ 采用商业闭源二进制分发。支持 Linux (x86_64 / aarch64 glibc 2.35+)、macOS (Apple Silicon) 及轻量 Distroless Docker 镜像。'
+          : 'AetherMQ is distributed as hardened commercial binaries for Linux (x86_64 / aarch64), macOS Apple Silicon, and minimal container images.'}
+      </p>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <div class="grid-3" style="margin-bottom:44px;">
+        <div class="card">
+          <span class="badge badge-ga">Linux Production</span>
+          <h3 style="margin-top:10px;">Linux x86_64 / ARM64</h3>
+          <p style="margin-bottom:16px;">
+            {isZh ? '完整启用 Linux io_uring v2 + O_DIRECT + SO_REUSEPORT，支持 Ubuntu / Debian / RHEL / Rocky / 麒麟 / 欧拉。' : 'Full Linux io_uring v2 + O_DIRECT + per-shard SO_REUSEPORT. Supports Ubuntu, Debian, RHEL, Rocky, and Amazon Linux.'}
+          </p>
+          <a href={`${p}/contact?pkg=linux`} class="btn btn-primary btn-sm">{isZh ? '申请 Linux 评估包' : 'Request Linux Binary'}</a>
+        </div>
+
+        <div class="card">
+          <span class="badge badge-cyan">Developer Workstation</span>
+          <h3 style="margin-top:10px;">macOS Apple Silicon (arm64)</h3>
+          <p style="margin-bottom:16px;">
+            {isZh ? '原生 ARM64 编译，本地直连本机 PostgreSQL，内置 Web 管控台与全 9 协议开箱开发调试。' : 'Native M-series binary with embedded Web Console, SSH TUI, local PostgreSQL audit support, and all 9 protocols.'}
+          </p>
+          <a href={`${p}/contact?pkg=macos`} class="btn btn-secondary btn-sm">{isZh ? '申请 macOS 评估包' : 'Request macOS Binary'}</a>
+        </div>
+
+        <div class="card">
+          <span class="badge badge-ember">Cloud-Native & K8s</span>
+          <h3 style="margin-top:10px;">Container & Helm Chart</h3>
+          <p style="margin-bottom:16px;">
+            {isZh ? '极简容器镜像（< 25 MiB），内置 StatefulSet Multi-Raft 模板、Prometheus /metrics 与存活探针。' : 'Minimal container image (< 25 MiB) with StatefulSet Multi-Raft manifests, Prometheus /metrics, and health probes.'}
+          </p>
+          <a href={`${p}/contact?pkg=docker`} class="btn btn-secondary btn-sm">{isZh ? '获取私有镜像凭证' : 'Request Registry Access'}</a>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="code-box">
+          <div class="code-box-head">
+            <span>{isZh ? '1. 启动全协议 Broker + 持久化 WAL + Web 管控台' : '1. Launch Multi-Protocol Broker + WAL + Console'}</span>
+            <button type="button" class="copy-btn" data-copy-target="dl-cmd-1">Copy</button>
+          </div>
+          <pre id="dl-cmd-1">{`aether-broker serve \\
+  --shards 4 \\
+  --data-dir ./aether-data \\
+  --sync-mode async \\
+  --bind 0.0.0.0:5672 \\
+  --mqtt-bind 0.0.0.0:1883 \\
+  --kafka-bind 0.0.0.0:9092 \\
+  --rest-bind 0.0.0.0:9443 \\
+  --auth-user admin \\
+  --auth-pass 'ChangeMe!2026'`}</pre>
+        </div>
+
+        <div class="code-box">
+          <div class="code-box-head">
+            <span>{isZh ? '2. 验证健康状态、打开管控台并运行内置压测' : '2. Verify Health, Open Console & Run Built-In Bench'}</span>
+            <button type="button" class="copy-btn" data-copy-target="dl-cmd-2">Copy</button>
+          </div>
+          <pre id="dl-cmd-2">{`# Open embedded bilingual Web Console
+open http://127.0.0.1:9443/console
+
+# Launch zero-dependency SSH TUI dashboard
+aether-broker top --url http://127.0.0.1:9443 -u admin -p 'ChangeMe!2026'
+
+# Run built-in E2E AetherWire benchmark right away
+aether-broker bench-wire-e2e --addr 127.0.0.1:5672 --workers 4 --size 256 --duration 5`}</pre>
+        </div>
+      </div>
+
+      <div style="margin-top:34px;text-align:center;">
+        <p style="color:var(--text-muted);margin-bottom:16px;">
+          {isZh
+            ? `需要企业版离线评估包或定制平台编译？直接发邮件至 ${SITE_META.email} 或查阅快速上手文档。`
+            : `Need air-gapped evaluation binaries or custom platform builds? Email ${SITE_META.email} or follow the Quickstart docs.`}
+        </p>
+        <a href={`${p}/docs/getting-started`} class="btn btn-primary">{isZh ? '阅读 60 秒快速上手文档' : 'Read Getting Started Guide'} →</a>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

@@ -1,0 +1,82 @@
+---
+import DocsLayout from '../layouts/DocsLayout.astro';
+import { DOCS_EN, DOCS_ZH } from '../data/docs';
+import type { Locale } from '../data/site';
+
+interface Props {
+  slug: string;
+  locale?: Locale;
+}
+
+const { slug, locale = 'en' } = Astro.props;
+const map = locale === 'zh' ? DOCS_ZH : DOCS_EN;
+const doc = map[slug] ?? map['getting-started'];
+---
+
+<DocsLayout title={doc.title} description={doc.description} slug={doc.slug} locale={locale}>
+  <h1>{doc.title}</h1>
+  <p class="doc-lead">{doc.lead}</p>
+
+  {doc.sections.map((sec, sIdx) => (
+    <section>
+      <h2>{sec.heading}</h2>
+
+      {sec.paragraphs?.map((para) => (
+        <p>{para}</p>
+      ))}
+
+      {sec.bullets && (
+        <ul>
+          {sec.bullets.map((b) => (
+            <li>{b}</li>
+          ))}
+        </ul>
+      )}
+
+      {sec.table && (
+        <div class="table-wrap" style="margin: 18px 0 24px;">
+          <table class="data-table">
+            <thead>
+              <tr>
+                {sec.table.headers.map((h) => (
+                  <th>{h}</th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {sec.table.rows.map((row) => (
+                <tr>
+                  {row.map((cell, cIdx) => (
+                    <td>{cIdx === 0 ? <strong>{cell}</strong> : cell}</td>
+                  ))}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+
+      {sec.code && (
+        <div class="code-box" style="margin: 16px 0 22px;">
+          <div class="code-box-head">
+            <span>{sec.code.label}</span>
+            <button type="button" class="copy-btn" data-copy-target={`doc-code-${slug}-${sIdx}`}>Copy</button>
+          </div>
+          <pre id={`doc-code-${slug}-${sIdx}`}>{sec.code.body}</pre>
+        </div>
+      )}
+
+      {sec.callout && (
+        <blockquote>{sec.callout}</blockquote>
+      )}
+    </section>
+  ))}
+</DocsLayout>
+
+<style>
+  .doc-lead {
+    font-size: 1.06rem;
+    color: var(--text-muted);
+    margin-bottom: 24px;
+  }
+</style>

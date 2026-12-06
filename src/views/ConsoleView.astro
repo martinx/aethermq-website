@@ -1,0 +1,104 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import ConsolePreview from '../components/ConsolePreview.astro';
+import type { Locale } from '../data/site';
+
+interface Props {
+  locale?: Locale;
+}
+const { locale = 'en' } = Astro.props;
+const isZh = locale === 'zh';
+const p = isZh ? '/zh' : '';
+
+const modules = [
+  { num: '01', name: isZh ? 'Overview 总览 & OS 遥测' : 'Overview & Host OS Telemetry', desc: isZh ? '服务端 1s 滑动吞吐、连接/在途/WAL 健康度、20 桶 Log2 延迟直方图、9 协议流量分布 + 宿主机 CPU/RSS/FD/网卡实时遥测。' : 'Server-side 1s sliding rates, connections/in-flight/WAL health, 20-bucket Log2 histograms, 9-protocol breakdown, plus live CPU/RSS/FD/NIC telemetry.' },
+  { num: '02', name: isZh ? 'Cluster & Multi-Raft' : 'Cluster & Multi-Raft HA', desc: isZh ? '可视化观测 Group 0 元数据与全部 Data Shard-Groups 角色、Term、Commit/Applied，支持计划内零停机 Transfer Leader。' : 'Inspect Group 0 metadata and Data Shard-Groups (Role, Term, Commit/Applied) with 1-click zero-downtime Transfer Leader.' },
+  { num: '03', name: isZh ? 'Connections & Channels' : 'Connections & Force Kick', desc: isZh ? '全协议活跃连接清单（协议、来源 IP、认证主体、Shard、收发流量），支持异常/卡死消费端一键 Kick 踢断并释放未确认消息。' : 'Live view of all protocol connections with principal, shard, traffic stats, and audited 1-click Kick to release stuck consumers.' },
+  { num: '04', name: isZh ? 'Queues & Workbench' : 'Queues & Message Workbench', desc: isZh ? '队列创建/删除、无损 Browse（支持 CorrelId & SQL-92 Selector）、在线测试发送、Purge 立即回收 WAL 段与 DLQ 死信重放。' : 'Create/delete queues, non-destructive Browse with CorrelId & SQL-92 Selector, live publish, instant WAL-reclaiming Purge, and DLQ Replay.' },
+  { num: '05', name: isZh ? 'Topology & 协议透镜 (含 MQTT)' : 'Topology & Protocol Lenses (incl. MQTT)', desc: isZh ? '全 9 协议矩阵 + AMQP 0-9-1 Exchanges/Bindings + MQTT 3.1.1/5.0 专属透镜（会话/Kick/Retained/在线发布）+ Kafka 透镜。' : '9-protocol GA matrix plus dedicated AMQP 0-9-1, MQTT 3.1.1/5.0 (KPIs, Sessions/Kick, Retained, Publish), and Kafka Lenses.' },
+  { num: '06', name: isZh ? 'Transactions 分布式事务' : 'XA 2PC & Half Transactions', desc: isZh ? '观测所有 Prepared / In-Doubt 事务与 WAL Pinning LSN，支持填写审计原因执行 Heuristic Commit / Rollback 人工裁决。' : 'Monitor Prepared / In-Doubt XA and Half-Message transactions, WAL Pinning LSN, and audited Heuristic Commit/Rollback.' },
+  { num: '07', name: isZh ? 'Plugins 动态插件治理' : 'Dynamic Plugins & Circuit Breakers', desc: isZh ? '三层插件在线加载/启停/热重载/卸载、queue_patterns 白名单配置、调用/拒绝统计与熔断器一键 Reset。' : 'Hot-load, enable/disable, reload, and unload 3-tier plugins with queue_patterns allowlists, invocation metrics, and breaker reset.' },
+  { num: '08', name: isZh ? 'Policies & 配置版本回滚' : 'Policies & Config Version Rollback', desc: isZh ? '四层持久性策略增删改、TLS/Auth 零停机热重载，以及 PostgreSQL 配置快照 Diff 对比与任意历史版本一键回滚。' : 'Manage 4-tier durability policies, zero-downtime TLS/Auth reload, and 1-click rollback to any PostgreSQL configuration snapshot.' },
+  { num: '09', name: isZh ? 'RBAC & Security' : '5-Role RBAC & Security', desc: isZh ? '标准 5 角色（含严格只读 readonly/auditor）+ 15 细粒度权限矩阵、PBKDF2 用户管理与 mTLS 状态检视。' : '5 built-in roles (incl. strict readonly & auditor) with 15 permissions, PBKDF2-HMAC-SHA256 user management, and mTLS status.' },
+  { num: '10', name: isZh ? 'PG Audit & AI MCP Studio' : 'PG Audit History & AI MCP Studio', desc: isZh ? 'PostgreSQL 安全审计、操作流水与时序快照查询；内置 15 个 MCP 工具可视化调用器与 Agent SSE 实时流调试器。' : 'Query PostgreSQL security audit, operation logs, and metric history; invoke 15 MCP tools and test filtered Agent SSE streams live.' },
+];
+---
+
+<BaseLayout
+  title={isZh ? '10 模块商业 Web 管控台与 SSH TUI' : '10-Module Commercial Web Console & SSH TUI'}
+  description={isZh ? '探索 AetherMQ 单二进制内嵌的中英双语 10 模块商业管控台、MQTT 5.0 透镜、PostgreSQL 版本回滚以及零依赖 SSH TUI (aether-broker top)。' : 'Explore the embedded bilingual 10-module AetherMQ Web Console, MQTT 5.0 Lens, PostgreSQL version rollback, and zero-dependency SSH TUI.'}
+  locale={locale}
+  activeNav="console"
+>
+  <section class="page-hero">
+    <div class="container">
+      <div class="eyebrow"><span class="dot"></span>{isZh ? '开箱即用 · 零外部前端依赖 · 中英双语' : 'Zero External UI Servers · Built-In EN/中文'}</div>
+      <h1>{isZh ? '不只是监控大屏，而是完整的商业级运维治理台' : 'More Than Monitoring — Complete Commercial Operations & Governance'}</h1>
+      <p class="lead">
+        {isZh
+          ? '单二进制内置 Web 管控台（:9443/console）与零依赖 ANSI SSH TUI（aether-broker top），从实时 OS 遥测到 RBAC、配置版本回滚与 AI MCP 一站式闭环。'
+          : 'Shipped inside the single broker binary alongside a zero-dependency SSH TUI (aether-broker top), uniting live OS telemetry, protocol lenses, RBAC, PostgreSQL rollback, and AI MCP.'}
+      </p>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <ConsolePreview locale={locale} />
+    </div>
+  </section>
+
+  <section class="section section-alt">
+    <div class="container">
+      <div class="section-header">
+        <h2>{isZh ? '全部 10 大商业管控模块一览' : 'All 10 Built-In Management Modules'}</h2>
+      </div>
+      <div class="grid-2">
+        {modules.map((m) => (
+          <div class="card">
+            <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px;">
+              <span class="badge badge-cyan">{m.num}</span>
+              <h3 style="margin:0;">{m.name}</h3>
+            </div>
+            <p>{m.desc}</p>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <div class="grid-2" style="align-items:center;">
+        <div>
+          <div class="eyebrow">{isZh ? '无浏览器应急神器' : 'Zero-Dependency Terminal Ops'}</div>
+          <h2 style="margin:0 0 14px;font-size:2rem;color:var(--text-strong);">{isZh ? 'SSH 实时 TUI (aether-broker top) 与脚本化 ctl' : 'Live SSH TUI (aether-broker top) & Scriptable ctl'}</h2>
+          <p style="color:var(--text-muted);margin-bottom:18px;">
+            {isZh
+              ? '在隔离金融内网或 SSH 跳板机环境下，无需开通浏览器端口即可运行 htop/k9s 风格 6-Tab 实时监控，支持一键清队 [p]、证书热重载 [t]、权限重载 [a] 与 --once 快照巡检。'
+              : 'Operate air-gapped production clusters over SSH with a 6-tab htop/k9s-style terminal dashboard supporting live purge [p], TLS reload [t], Auth reload [a], and --once snapshots.'}
+          </p>
+          <a href={`${p}/docs/operations`} class="btn btn-primary">{isZh ? '阅读完整运维与排障 SOP 手册' : 'Read Console & TUI Ops Manual'} →</a>
+        </div>
+
+        <div class="code-box">
+          <div class="code-box-head">
+            <span>SSH Terminal · aether-broker top / ctl</span>
+            <button type="button" class="copy-btn" data-copy-target="tui-snippet">Copy</button>
+          </div>
+          <pre id="tui-snippet">{`# Launch 6-tab live terminal dashboard
+aether-broker top --url http://127.0.0.1:9443 -u admin -p '***'
+
+# Validate production aether.json offline (zero side effects)
+aether-broker ctl validate-config /etc/aethermq/aether.json
+
+# Emergency disk-full recovery: purge + instant WAL segment GC
+aether-broker ctl purge BACKLOG.QUEUE
+
+# Planned zero-downtime Multi-Raft leadership transfer
+aether-broker ctl transfer-leader --group 1 --target 2`}</pre>
+        </div>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

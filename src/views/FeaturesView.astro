@@ -1,0 +1,115 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import type { Locale } from '../data/site';
+
+interface Props {
+  locale?: Locale;
+}
+const { locale = 'en' } = Astro.props;
+const isZh = locale === 'zh';
+const p = isZh ? '/zh' : '';
+
+const pillars = [
+  {
+    icon: '⚙️',
+    title: isZh ? 'Shared-Nothing Thread-per-Core' : 'Shared-Nothing Thread-per-Core',
+    body: isZh
+      ? '每个 CPU 核心独享非共享 `!Send` 队列状态机与路由表，核间通过有界无锁 SPSC Ring 通信，彻底消除锁竞争与跨核缓存行弹跳，随核心数线性扩展。'
+      : 'Every CPU core owns its isolated `!Send` queues and routing state. Cross-core messaging uses bounded lock-free SPSC rings, delivering linear multi-core scaling with zero lock contention.',
+  },
+  {
+    icon: '💾',
+    title: isZh ? '双模顺序 WAL + Linux io_uring O_DIRECT' : 'Dual-Mode Sequential WAL + io_uring',
+    body: isZh
+      ? '无论运行 1 个还是 10,000 个队列，单块 NVMe 上仅维护纯顺序追加流；自适应 Group Commit 实现微秒级 RPO=0 刷盘，Linux 下自动优选 io_uring v2 + O_DIRECT + fallocate。'
+      : 'All queues share sequential append-only WAL streams with adaptive Group Commit and CRC32C checksums. Automatically engages Linux io_uring v2 + O_DIRECT + fallocate for deterministic latency.',
+  },
+  {
+    icon: '❄️',
+    title: isZh ? '冷热分层溢写 · 物理杜绝积压 OOM' : 'Cold Index & Payload Spill (Anti-OOM)',
+    body: isZh
+      ? '内存消耗只与活跃窗口相关 O(1)，与积压深度无关。实测在 --memory-mb 256 --hot-cache-mb 4 限制下承受 600 MiB 深度积压，峰值 RSS 仅 104.5 MiB，冷读泄洪高达 47.3 万/s。'
+      : 'RAM scales with active window, never backlog depth. Under a 600 MiB backlog inside a 256 MiB budget, peak RSS stays at 104.5 MiB while cold replay drains at 473k msg/s (1.85 GB/s).',
+  },
+  {
+    icon: '🛡️',
+    title: isZh ? 'Multi-Raft 高可用与 186 ms 自动切主' : 'Shard-Group Multi-Raft HA',
+    body: isZh
+      ? 'Group 0 元数据与多组 Data Shard-Groups 并行复制，提供 quorum-ram（高速 RPO=0）与 quorum-disk（全机房断电 RPO=0）两档模式，SIGKILL 实测 186 ms 自动选主恢复。'
+      : 'Parallel Group 0 Metadata + Data Shard-Groups supporting both quorum-ram and quorum-disk RPO=0 durability, achieving 186 ms automatic failover under SIGKILL chaos testing.',
+  },
+  {
+    icon: '🔐',
+    title: isZh ? 'XA 2PC 与 RocketMQ 风格半消息事务' : 'XA 2PC & Half-Message Transactions',
+    body: isZh
+      ? '原生金融级分布式事务管理器，支持 Prepared WAL LSN 钉住、故障恢复扫描，以及管控台/CLI 对 In-Doubt 悬挂事务的带审计人工启发式裁决（Heuristic Resolve）。'
+      : 'Native XA 2PC and Half-Message transaction coordinator with WAL LSN pinning, crash recovery, and audited heuristic commit/rollback resolution from Web Console or CLI.',
+  },
+  {
+    icon: '🧩',
+    title: isZh ? '三层零开销动态插件热插拔' : '3-Tier Zero-Overhead Dynamic Plugins',
+    body: isZh
+      ? '支持 Tier 1 Native C-ABI (.so/.dylib)、Tier 2 内置脱敏/规则引擎、Tier 3 外部 Webhook。64-bit 位掩码零插件时单条指令跳过；支持 queue_patterns 按队列精准隔离与熔断保护。'
+      : 'Native C-ABI (.so/.dylib), Builtin PII/routing rules, and Webhook tiers. 64-bit atomic hook mask incurs zero overhead when idle; supports queue_patterns isolation and circuit breakers.',
+  },
+  {
+    icon: '📡',
+    title: isZh ? '原生 MQTT 3.1.1 / 5.0 + WebSocket 物联网引擎' : 'Native Safe-Rust MQTT 3.1.1 / 5.0 + WS',
+    body: isZh
+      ? '零 unsafe 纯 Rust 实现，O(depth) 分段前缀树、$share 共享订阅、0x8E 原子会话接管、空闲缓冲收缩（~2 KiB/连接）、完整 QoS 0/1/2 与 LWT，并与企业队列双向零拷贝互通。'
+      : '#![forbid(unsafe_code)] MQTT engine with O(depth) Segment Trie, $share subscriptions, atomic 0x8E takeover, idle buffer shrink (~2 KiB/conn), QoS 0/1/2, LWT, and zero-copy AMQP bridge.',
+  },
+  {
+    icon: '👮',
+    title: isZh ? '5 角色标准 RBAC + PostgreSQL 配置版本回滚' : '5-Role RBAC + PG Config Version Rollback',
+    body: isZh
+      ? '内置 super_admin / operator / developer / auditor / readonly 5 角色与 15 项细粒度权限；所有策略、拓扑、插件变更自动生成 PostgreSQL 版本快照，支持随时一键回滚。'
+      : 'Built-in 5 roles and 15 fine-grained permissions (including strict read-only auditor/viewer roles), TLS 1.3/mTLS hot-reload, and PostgreSQL audit/operation/config history with 1-click rollback.',
+  },
+  {
+    icon: '🤖',
+    title: isZh ? '原生 AI Agent MCP (15 工具) + 过滤 SSE 流' : 'AI-Native MCP Server + Filtered SSE',
+    body: isZh
+      ? '内置标准 Model Context Protocol JSON-RPC 2.0 服务端（15 个诊断与运维工具），叠加支持 SQL-92 Selector 与 max_events/timeout 优雅收尾的实时 SSE 推送流，开箱对接 AIOps。'
+      : 'Built-in 15-tool MCP JSON-RPC 2.0 server for Claude/Cursor/AIOps plus SQL-92 filtered Agent SSE event streams with clean bounded completion.',
+  },
+];
+---
+
+<BaseLayout
+  title={isZh ? '核心特性与商业能力' : 'Core Features & Enterprise Capabilities'}
+  description={isZh ? '了解 AetherMQ 的无共享多核架构、冷卸载、Multi-Raft、XA 事务、动态插件、RBAC 与 AI MCP 能力。' : 'Explore AetherMQ core capabilities: Shared-Nothing cores, io_uring WAL, Cold Offload, Multi-Raft HA, XA 2PC, Dynamic Plugins, RBAC, and AI MCP.'}
+  locale={locale}
+  activeNav="features"
+>
+  <section class="page-hero">
+    <div class="container">
+      <div class="eyebrow"><span class="dot"></span>{isZh ? '全栈企业级能力' : 'Built for Mission-Critical Scale'}</div>
+      <h1>{isZh ? '为金融核心与百万连接设计的商业级消息内核' : 'Engineered for Financial Reliability & Million-Device Scale'}</h1>
+      <p class="lead">
+        {isZh
+          ? '不靠堆砌外围组件拼凑企业特性——持久化、高可用、事务、多协议、安全审计、动态插件与商业管控台全部原生构建在同一个纯 Rust 二进制之中。'
+          : 'No fragile sidecars or bolted-on plugins. Persistence, Multi-Raft HA, XA transactions, 9 protocols, RBAC, PostgreSQL versioning, and a 10-module Console ship inside one self-contained Rust binary.'}
+      </p>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <div class="grid-3">
+        {pillars.map((item) => (
+          <div class="card">
+            <div class="icon-box">{item.icon}</div>
+            <h3>{item.title}</h3>
+            <p>{item.body}</p>
+          </div>
+        ))}
+      </div>
+
+      <div style="text-align:center;margin-top:46px;display:flex;justify-content:center;gap:14px;flex-wrap:wrap;">
+        <a href={`${p}/protocols`} class="btn btn-primary">{isZh ? '查看全 9 协议矩阵' : 'Explore 9-Protocol Matrix'} →</a>
+        <a href={`${p}/benchmarks`} class="btn btn-secondary">{isZh ? '查看实测性能数据' : 'See Verified Benchmarks'}</a>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
