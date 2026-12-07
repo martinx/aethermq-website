@@ -13,11 +13,11 @@ const p = isZh ? '/zh' : '';
 ---
 
 <BaseLayout
-  title={isZh ? 'AetherMQ — 新一代纯 Rust 无共享全协议企业级消息引擎' : 'AetherMQ — One Rust Kernel. Nine Enterprise Protocols.'}
+  title={isZh ? 'AetherMQ — 新一代纯 Rust 无共享全协议企业级消息引擎' : 'AetherMQ — One Rust Kernel. Ten Enterprise Protocols.'}
   description={
     isZh
-      ? 'AetherMQ 是纯 Rust 打造的 Shared-Nothing Thread-per-Core 企业级消息中间件，单二进制原生兼容 AMQP 0-9-1/1.0、MQTT 5、Kafka、IBM MQ 与 AetherWire，4 核实测高达 1,508 万 msg/s。'
-      : 'AetherMQ is a pure-Rust Shared-Nothing Thread-per-Core enterprise message broker unifying AMQP 0-9-1/1.0, MQTT 5, Kafka, IBM MQ, and AetherWire in a single zero-GC binary at 15M+ msg/s.'
+      ? 'AetherMQ 是纯 Rust 打造的 Shared-Nothing Thread-per-Core 企业级消息中间件，单二进制原生兼容 AMQP 0-9-1/1.0、MQTT 5、Kafka、RocketMQ、IBM MQ 与 AetherWire，4 核实测高达 1,508 万 msg/s。'
+      : 'AetherMQ is a pure-Rust Shared-Nothing Thread-per-Core enterprise message broker unifying AMQP 0-9-1/1.0, MQTT 5, Kafka, RocketMQ, IBM MQ, and AetherWire in a single zero-GC binary at 15M+ msg/s.'
   }
   locale={locale}
   activeNav="home"
@@ -196,8 +196,8 @@ const p = isZh ? '/zh' : '';
           <h3>{isZh ? '平替 Kafka / RocketMQ 与 AI 总线' : 'Drop-in Kafka, RocketMQ & AI'}</h3>
           <p>
             {isZh
-              ? '共享池 B StreamLog 统一承载 Kafka（压缩/事务/SCRAM/Multi-Raft）与 RocketMQ 5.x（单口 NameServer+Broker/Tag/SQL92/延迟/半消息回查），叠加 aether mirror 双活防回环与 15 工具 AI MCP。'
-              : 'Shared Pool B StreamLog powers full Kafka (compression/Tx/SCRAM/Multi-Raft) & RocketMQ 5.x (NameServer+Broker/Tag/SQL-92/delay/Half-Tx) plus active-active aether mirror & 15 AI MCP tools.'}
+              ? '共享池 B StreamLog 统一承载 Kafka（压缩/事务/SCRAM/DLT 重投/Multi-Raft）与 RocketMQ 5.x（单口 NameServer+Broker/Java+SpringBoot+Go 实机验证/broker.conf），叠加零开销消息轨迹、K8s Helm Chart、aether mirror 双活与 15 工具 AI MCP。'
+              : 'Shared Pool B StreamLog powers full Kafka (compression/Tx/SCRAM/DLT replay/Multi-Raft) & RocketMQ 5.x (Java/SpringBoot/Go SDK verified, broker.conf) plus zero-overhead Message Trace, K8s Helm Chart, active-active Mirror & 15 AI MCP tools.'}
           </p>
         </div>
       </div>

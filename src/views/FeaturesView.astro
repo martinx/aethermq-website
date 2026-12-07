@@ -74,6 +74,13 @@ const pillars = [
       : 'Automatically raises soft RLIMIT_NOFILE on boot and checks Linux io_uring seccomp, memlock, somaxconn, cgroup RAM/Swap, overlayfs & 30-day TLS expiry—surfaced with 1-click Copy Fix banners in Console & TUI.',
   },
   {
+    icon: '🔍',
+    title: isZh ? '零开销跨协议消息轨迹 (<1ns 绕过) 与 K8s Helm 零停机升级' : 'Zero-Overhead Cross-Protocol Trace (<1ns) & K8s Helm',
+    body: isZh
+      ? '内置 TraceEngine 记录 Kafka/RocketMQ/REST PRODUCE→STORE→CONSUME→REPLAY 全链路时间轴，默认关闭时仅单条 <1ns 原子读零性能回归，支持运行时热切换；配套生产级 K8s Helm Chart（PVC 在线扩容 + preStop 自动让主）与双模式零停机滚动升级/回退剧本。'
+      : 'Unified TraceEngine captures PRODUCE→STORE→CONSUME→REPLAY timelines across Kafka, RocketMQ & REST with a <1ns atomic bypass when disabled and live runtime toggle, paired with a production K8s Helm Chart (online PVC expansion + preStop leader step-down) and rolling upgrade/rollback scripts.',
+  },
+  {
     icon: '🤖',
     title: isZh ? '原生 AI Agent MCP (15 工具) + 过滤 SSE 流' : 'AI-Native MCP Server + Filtered SSE',
     body: isZh

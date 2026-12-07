@@ -80,8 +80,8 @@ export const PROTOCOLS: ProtocolInfo[] = [
       zh: 'kafka-clients 3.x、Spring Kafka、kafka-python、librdkafka、Flink/Spark、CDC、Go Franz-go',
     },
     highlights: {
-      en: 'Persistent Pool B .slog/.cqi, gzip/snappy/lz4/zstd, Headers, Idempotence, Tx + read_committed LSO, Rebalance, SCRAM-SHA-256/512, Wire ACL/Configs, 256 MiB frames, Multi-Raft acks=all',
-      zh: '池 B 持久化 .slog/.cqi、4 种压缩、Headers、幂等/事务(read_committed)、Rebalance、SCRAM-SHA-256/512、Wire ACL/Configs、256 MiB 大帧、Multi-Raft acks=all',
+      en: 'Persistent Pool B .slog/.cqi, gzip/snappy/lz4/zstd, Headers, Idempotence, Tx + read_committed LSO, Rebalance, SCRAM-SHA-256/512, Wire ACL/Configs, 256 MiB frames, 1-Click DLT Replay, Multi-Raft acks=all',
+      zh: '池 B 持久化 .slog/.cqi、4 种压缩、Headers、幂等/事务(read_committed)、Rebalance、SCRAM-SHA-256/512、Wire ACL/Configs、256 MiB 大帧、DLT 一键重投、Multi-Raft acks=all',
     },
     replaces: 'Apache Kafka / Redpanda',
     status: 'GA',
@@ -91,12 +91,12 @@ export const PROTOCOLS: ProtocolInfo[] = [
     name: 'Apache RocketMQ 4.x / 5.x (NameServer + Broker)',
     ports: ':9876 / :9877 TLS',
     ecosystems: {
-      en: 'RocketMQ Java/SpringBoot/Go/Python/C++ Remoting clients — single-port NameServer + Broker, zero extra processes',
-      zh: 'RocketMQ 4.x/5.x Remoting 客户端，单端口合一 NameServer+Broker（无需独立 NameServer 进程）',
+      en: 'Verified live with official Apache RocketMQ Java 5.1.4, SpringBoot Starter 2.3.1 & Go v2.1.2 — single-port NameServer + Broker + --rocketmq-conf broker.conf',
+      zh: '已通过官方 Apache RocketMQ Java 5.1.4、SpringBoot Starter 2.3.1 与 Go v2.1.2 实机联调，单端口合一 NameServer+Broker 并原生支持 broker.conf',
     },
     highlights: {
-      en: '48B .cqi 64-bit tag_hash pre-filter, SQL-92 Selector, 18 delay levels + arbitrary ms timer, Half-Tx active check (39), LOCK_BATCH_MQ, %RETRY%/%DLQ%, HMAC-SHA1 ACL',
-      zh: '48B .cqi 64位 tag_hash 零载荷预过滤、SQL-92 过滤、18 档延迟/任意定时、Half 事务主动回查(39)、顺序锁、%RETRY%/%DLQ%、HMAC-SHA1 ACL',
+      en: '48B .cqi 64-bit tag_hash pre-filter, SQL-92 Selector, 18 delay levels + arbitrary ms timer, Half-Tx active check (39), LOCK_BATCH_MQ, %RETRY%/%DLQ% replay, HMAC-SHA1 ACL, broker.conf loader',
+      zh: '48B .cqi 64位 tag_hash 零载荷预过滤、SQL-92 过滤、18 档延迟/任意定时、Half 事务主动回查(39)、顺序锁、%RETRY%/%DLQ% 一键重投、HMAC-SHA1 ACL、broker.conf 兼容',
     },
     replaces: 'Apache RocketMQ 4.x / 5.x',
     status: 'GA',
