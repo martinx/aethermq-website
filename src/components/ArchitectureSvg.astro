@@ -24,10 +24,10 @@ const isZh = locale === 'zh';
       </linearGradient>
     </defs>
 
-    <!-- Layer 1: 9 Protocols -->
+    <!-- Layer 1: 10 Protocols -->
     <rect x="16" y="24" width="236" height="372" rx="16" fill="url(#arch-cyan)" stroke="#38BDF8" stroke-opacity="0.4" stroke-width="1.5"/>
     <text x="34" y="54" fill="#38BDF8" font-size="13" font-weight="800" letter-spacing="0.06em">
-      {isZh ? '接入层 · 全 9 大协议 GA' : 'INGRESS · 9 PROTOCOLS GA'}
+      {isZh ? '接入层 · 全 10 大协议 GA' : 'INGRESS · 10 PROTOCOLS GA'}
     </text>
     <text x="34" y="74" fill="#94A3B8" font-size="11">
       {isZh ? '单口自动嗅探 :5672 / TLS 1.3 / UDS' : 'Auto-Sniff :5672 · TLS 1.3 · UDS'}
@@ -38,7 +38,7 @@ const isZh = locale === 'zh';
       'AMQP 1.0 + JMS 2.0 / 3.0',
       'MQTT 3.1.1 / 5.0 + WS',
       'IBM MQ FAP (:1414) + REST',
-      'Kafka Wire (:9092)',
+      'Kafka (:9092) / RocketMQ (:9876)',
       'AetherWire v1 (16B LE)',
       'OpenWire (:61616) / STOMP',
       'AI MCP (15 Tools) + SSE',

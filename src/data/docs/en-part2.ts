@@ -4,11 +4,11 @@ export const DOCS_EN_PART2: Record<string, DocContent> = {
   protocols: {
     slug: 'protocols',
     category: 'protocols',
-    title: '9-Protocol Matrix & Cross-Protocol Bridge',
+    title: '10-Protocol Matrix & Cross-Protocol Bridge',
     description:
-      'Complete reference for all 9 native wire protocols in AetherMQ, single-port auto-sniffing, unified queue naming, and zero-copy cross-protocol message bridging.',
+      'Complete reference for all 10 native wire protocols in AetherMQ, single-port auto-sniffing, Dual-Pool StreamLog, and zero-copy cross-protocol message bridging.',
     lead:
-      'Consolidate RabbitMQ, EMQX, ActiveMQ, Kafka edge clusters, and legacy IBM MQ gateways into one binary. Every protocol decodes straight into the same queue and topic engine with zero external bridge hops.',
+      'Consolidate RabbitMQ, EMQX, ActiveMQ, Kafka, RocketMQ, and legacy IBM MQ gateways into one binary. Every protocol decodes straight into the unified Dual-Pool engine with zero external bridge hops.',
     sections: [
       {
         heading: 'Port & Protocol Auto-Sniff Matrix',
@@ -19,7 +19,8 @@ export const DOCS_EN_PART2: Record<string, DocContent> = {
             ['AMQP 1.0 + JMS 2.0 / Jakarta 3.0', ':5672 / :5671 TLS', 'Yes (AMQP\\0\\1\\0\\0)', 'Apache Qpid JMS, Spring JMS, fe2o3-amqp'],
             ['MQTT 3.1 / 3.1.1 / 5.0 + WS', ':1883 / :5672 / /mqtt', 'Yes (CONNECT 0x10)', 'Paho, MQTT.js, Rumqttc, Mosquitto, RTOS'],
             ['AetherWire v1 (Native Binary)', ':5672 / UDS / TLS', 'Yes (Magic 0x414D5131)', 'Ultra-low-latency Rust, Go, Python, C++'],
-            ['Kafka Wire Protocol', ':9092', 'Dedicated listener', 'kafka-clients, librdkafka, Flink, Vector, Franz-go'],
+            ['Kafka Wire Protocol (Pool B)', ':9092 / :9093 TLS', 'Dedicated listener', 'kafka-clients 3.x, Spring Kafka, kafka-python, librdkafka, Flink'],
+            ['Apache RocketMQ 4.x / 5.x (Pool B)', ':9876 / :9877 TLS', 'Single-port NameServer+Broker', 'rocketmq-client 5.1.4, SpringBoot Starter 2.3.1, rocketmq-client-go'],
             ['IBM MQ FAP & REST v1/v2/v3', ':1414 (FAP) / :9443', 'Dedicated listener', 'Legacy C/COBOL/Java MQI & IBM REST clients'],
             ['ActiveMQ OpenWire', ':61616 / :5672', 'Yes (OpenWire magic)', 'ActiveMQ Classic 5.x Java clients'],
             ['STOMP 1.2 (TCP + WebSocket)', ':5672 / GET /ws', 'Yes (CONNECT/STOMP)', 'Spring WebSocket STOMP, browsers, scripts'],
@@ -285,7 +286,7 @@ kcat -C -b 127.0.0.1:9092 -t web.events -o beginning -c 1`,
     category: 'security',
     title: 'Auth, API Tokens, JWT, ACL & Quotas',
     description:
-      'Unified multi-credential authentication (PBKDF2 passwords, scoped amq_tok_* API Tokens, HS256 JWT sub claims), 5-dimensional Resource ACLs, and lock-free atomic rate quotas across all 9 protocols.',
+      'Unified multi-credential authentication (PBKDF2 passwords, SCRAM-SHA-256/512, RocketMQ HMAC-SHA1, scoped amq_tok_* API Tokens, HS256 JWT sub claims), 5-dimensional Resource ACLs, and lock-free atomic rate quotas across all 10 protocols.',
     lead:
       'AetherMQ enforces one unified identity, permission, and rate-limiting plane across AMQP, MQTT, Kafka, OpenWire, STOMP, AetherWire, REST, and Web Console—with zero lock contention on hot paths.',
     sections: [

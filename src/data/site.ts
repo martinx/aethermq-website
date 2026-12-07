@@ -255,8 +255,8 @@ export const DOC_GROUPS: DocCategory[] = [
     id: 'protocols',
     title: { en: 'Protocols & Migration', zh: '多协议接入与迁移' },
     desc: {
-      en: 'Drop-in migration guides and wire-level specs for all 9 native protocols on a unified queue core.',
-      zh: '全 9 种原生协议的零改造替换指南、跨协议桥接与线级二进制协议规范。',
+      en: 'Drop-in migration guides and wire-level specs for all 10 native protocols on a unified Dual-Pool core.',
+      zh: '全 10 种原生协议的零改造替换指南、跨协议桥接与线级二进制协议规范。',
     },
     items: [
       {
@@ -306,8 +306,19 @@ export const DOC_GROUPS: DocCategory[] = [
         readTime: { en: '6 min', zh: '6 分钟' },
         title: { en: 'Kafka, IBM MQ, OpenWire & STOMP', zh: 'Kafka、IBM MQ、OpenWire 与 STOMP' },
         desc: {
-          en: 'Connect Kafka SASL PLAIN, legacy IBM MQ FAP (:1414) & REST, ActiveMQ OpenWire and STOMP 1.2.',
-          zh: '接入 Kafka SASL PLAIN、存量 IBM MQ FAP/REST、ActiveMQ OpenWire 与 STOMP 1.2。',
+          en: 'Connect Kafka (SCRAM/Tx/DLT), legacy IBM MQ FAP (:1414) & REST, ActiveMQ OpenWire and STOMP 1.2.',
+          zh: '接入 Kafka（SCRAM/事务/DLT 重投）、存量 IBM MQ FAP/REST、ActiveMQ OpenWire 与 STOMP 1.2。',
+        },
+      },
+      {
+        slug: 'rocketmq',
+        category: 'protocols',
+        badge: 'New',
+        readTime: { en: '7 min', zh: '7 分钟' },
+        title: { en: 'Apache RocketMQ 4.x / 5.x Migration', zh: 'Apache RocketMQ 4.x / 5.x 零改造迁移' },
+        desc: {
+          en: 'Single-port NameServer+Broker, Java/SpringBoot/Go SDKs, broker.conf, Half-Tx check & 3-way Kafka interop.',
+          zh: '单端口 NameServer+Broker、Java/SpringBoot/Go 实机验证、broker.conf、半消息回查与 Kafka 互通。',
         },
       },
     ],
@@ -359,6 +370,17 @@ export const DOC_GROUPS: DocCategory[] = [
         desc: {
           en: '10-module Console, Preflight warning banner, MQTT Lens, aether top/ctl & 6 production SOPs.',
           zh: '10 模块管控台、自检告警横幅、MQTT 透镜、aether top/ctl 与 6 大生产排障手册。',
+        },
+      },
+      {
+        slug: 'kubernetes-helm',
+        category: 'operations',
+        badge: 'New',
+        readTime: { en: '6 min', zh: '6 分钟' },
+        title: { en: 'K8s Helm, Rolling Upgrades & Message Trace', zh: 'K8s Helm 部署、零停机升级与全链路轨迹' },
+        desc: {
+          en: '3-node Helm StatefulSet, online PVC resize, rolling upgrade/rollback scripts & <1ns Message Trace.',
+          zh: '3 节点 Helm Chart、PVC 在线扩容、零停机滚动升级/回退剧本与 <1ns 跨协议消息轨迹。',
         },
       },
       {

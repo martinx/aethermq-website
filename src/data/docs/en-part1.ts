@@ -60,7 +60,7 @@ curl -s -X DELETE "http://127.0.0.1:9443/api/v1/queues/orders.new/messages?wait_
       {
         heading: '3. Test Cross-Protocol Pub/Sub (MQTT → AMQP)',
         paragraphs: [
-          'Because all 9 protocols share one zero-copy storage engine, a message published by an IoT device over MQTT can be consumed directly by a RabbitMQ/AMQP backend worker or inspected via REST with zero external bridge process.',
+          'Because all 10 protocols share one zero-copy Dual-Pool storage engine, a message published by an IoT device over MQTT can be consumed directly by a RabbitMQ/AMQP backend worker or inspected via REST with zero external bridge process.',
         ],
         code: {
           label: 'Shell — Cross-Protocol Test',
@@ -113,7 +113,7 @@ conn.close()
           rows: [
             ['Linux Production (Bare-Metal / VM)', 'x86_64, aarch64 (musl/glibc)', 'Linux 5.10+ (io_uring)', 'Full registered-buffer io_uring WAL & zero-copy networking'],
             ['Docker / Kubernetes StatefulSet', 'linux/amd64, linux/arm64', 'Linux 5.10+ host kernel', 'Mount local NVMe PVC; set ulimits & seccomp profile'],
-            ['macOS Dev / Local Evaluation', 'Apple Silicon (aarch64)', 'macOS 13+', 'kqueue + POSIX WAL fallback; full 9-protocol compatibility'],
+            ['macOS Dev / Local Evaluation', 'Apple Silicon (aarch64)', 'macOS 13+', 'kqueue + POSIX WAL fallback; full 10-protocol compatibility'],
           ],
         },
       },
@@ -214,7 +214,7 @@ WantedBy=multi-user.target`,
         ],
       },
       {
-        heading: 'Unified Queue Engine Across All 9 Protocols',
+        heading: 'Unified Queue & Dual-Pool Engine Across All 10 Protocols',
         paragraphs: [
           'Protocol parsers are thin zero-copy adapters sitting on top of one shared queue and topic engine. Every queue natively supports priorities (0–9), TTL expiration, Dead-Letter Exchanges (DLX), delayed delivery, message grouping (`JMSXGroupID`), SQL-92 property selectors, and non-destructive browse—regardless of which protocol produced the message.',
         ],

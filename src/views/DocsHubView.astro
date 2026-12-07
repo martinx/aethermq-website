@@ -15,8 +15,8 @@ const baseDocs = isZh ? '/zh/docs' : '/docs';
   title={isZh ? '技术文档中心' : 'Documentation'}
   description={
     isZh
-      ? 'AetherMQ 官方技术文档：60 秒快速上手、内核自检调优、Shared-Nothing 架构、9 协议迁移、认证与限流、运维 SOP 与 AI MCP。'
-      : 'Official AetherMQ documentation: 60-second quickstart, OS preflight tuning, Shared-Nothing architecture, 9-protocol migration, Auth/API Tokens/Quotas, Ops SOPs & AI MCP.'
+      ? 'AetherMQ 官方技术文档：60 秒快速上手、内核自检调优、Shared-Nothing 架构、10 协议迁移、认证与限流、K8s Helm、运维 SOP 与 AI MCP。'
+      : 'Official AetherMQ documentation: 60-second quickstart, OS preflight tuning, Shared-Nothing architecture, 10-protocol migration, Auth/API Tokens/Quotas, K8s Helm, Ops SOPs & AI MCP.'
   }
   locale={locale}
   activeNav="docs"
@@ -25,12 +25,12 @@ const baseDocs = isZh ? '/zh/docs' : '/docs';
     <div class="container">
       <div class="hub-hero-grid">
         <div class="hub-hero-copy">
-          <div class="hub-kicker">{isZh ? '技术文档中心 · 5 大分类 · 14 篇核心指南' : 'Documentation · 5 Categories · 14 Technical Guides'}</div>
+          <div class="hub-kicker">{isZh ? `技术文档中心 · 5 大分类 · ${DOC_NAV.length} 篇核心指南` : `Documentation · 5 Categories · ${DOC_NAV.length} Technical Guides`}</div>
           <h1>{isZh ? 'AetherMQ 开发者与架构师文档' : 'AetherMQ Documentation'}</h1>
           <p class="hub-lead">
             {isZh
               ? '按入门部署、核心架构、多协议迁移、安全限流与运维 AI 五大模块系统组织，所有命令与配置均可在生产环境直接落地。'
-              : 'Organized by engineering workflow—from a 60-second single-binary quickstart to Multi-Raft clustering, 9-protocol migration, fine-grained API Tokens & Quotas, and AI MCP automation.'}
+              : 'Organized by engineering workflow—from a 60-second single-binary quickstart to Multi-Raft clustering, 10-protocol migration, fine-grained API Tokens & Quotas, K8s Helm, and AI MCP automation.'}
           </p>
 
           <div class="hub-search-box">
@@ -54,14 +54,15 @@ const baseDocs = isZh ? '/zh/docs' : '/docs';
             <span class="qs-pill">{isZh ? '推荐起点 · 60 秒上手' : 'Start Here · 60s Quickstart'}</span>
             <span class="qs-ver">aether v1.0</span>
           </div>
-          <h2>{isZh ? '一条命令拉起全 9 协议 Broker' : 'Launch all 9 protocols in one command'}</h2>
+          <h2>{isZh ? '一条命令拉起全 10 协议 Broker' : 'Launch all 10 protocols in one command'}</h2>
           <div class="code-box qs-code">
             <div class="code-box-head">
               <span>Shell</span>
               <button type="button" class="copy-btn" data-copy-target="hub-qs-cmd">{isZh ? '复制' : 'Copy'}</button>
             </div>
             <pre id="hub-qs-cmd">{`./aether serve --shards 4 --data-dir ./data \\
-  --bind 0.0.0.0:5672 --rest-bind 0.0.0.0:9443
+  --bind 0.0.0.0:5672 --kafka-bind 0.0.0.0:9092 \\
+  --rocketmq-bind 0.0.0.0:9876 --rest-bind 0.0.0.0:9443
 
 # Open Web Console: http://127.0.0.1:9443/console`}</pre>
           </div>

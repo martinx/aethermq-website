@@ -4,14 +4,14 @@ export const DOCS_ZH_PART2: Record<string, DocContent> = {
   protocols: {
     slug: 'protocols',
     category: 'protocols',
-    title: '全 9 协议矩阵与跨协议桥接',
+    title: '全 10 协议矩阵与跨协议桥接',
     description:
-      'AetherMQ 全 9 种原生协议端口总览、单端口自动协议探测、统一命名空间以及零拷贝跨协议路由桥接说明。',
+      'AetherMQ 全 10 种原生协议端口总览、单端口自动协议探测、双池统一存储以及零拷贝跨协议路由桥接说明。',
     lead:
-      '用一个单一二进制替代 RabbitMQ、EMQX、ActiveMQ、边缘 Kafka 与 IBM MQ 网关。所有协议直接解码进同一核心队列引擎，天然打通跨协议数据流，彻底告别胶水桥接进程。',
+      '用一个单一二进制替代 RabbitMQ、EMQX、ActiveMQ、Kafka、RocketMQ 与 IBM MQ 网关。所有协议直接解码进统一的双池核心引擎，天然打通跨协议数据流，彻底告别胶水桥接进程。',
     sections: [
       {
-        heading: '全 9 协议端口与自动探测矩阵',
+        heading: '全 10 协议端口与自动探测矩阵',
         table: {
           headers: ['协议名称', '默认监听端口', '支持 :5672 自动嗅探', '兼容客户端生态'],
           rows: [
@@ -19,7 +19,8 @@ export const DOCS_ZH_PART2: Record<string, DocContent> = {
             ['AMQP 1.0 + JMS 2.0 / Jakarta 3.0', ':5672 / :5671 TLS', '是 (AMQP\\0\\1\\0\\0)', 'Apache Qpid JMS、Spring JMS、fe2o3-amqp'],
             ['MQTT 3.1 / 3.1.1 / 5.0 + WS', ':1883 / :5672 / /mqtt', '是 (CONNECT 0x10)', 'Paho、MQTT.js、Rumqttc、Mosquitto、嵌入式 RTOS'],
             ['AetherWire v1（原生二进制）', ':5672 / UDS / TLS', '是 (魔数 0x414D5131)', '超低延迟 Rust、Go、Python、C++ 自研客户端'],
-            ['Kafka Wire Protocol', ':9092', '独立端口监听', 'kafka-clients、librdkafka、Flink、Vector、Franz-go'],
+            ['Kafka Wire Protocol（池 B）', ':9092 / :9093 TLS', '独立端口监听', 'kafka-clients 3.x、Spring Kafka、kafka-python、librdkafka、Flink'],
+            ['Apache RocketMQ 4.x / 5.x（池 B）', ':9876 / :9877 TLS', '单端口 NameServer+Broker', 'rocketmq-client 5.1.4、SpringBoot Starter 2.3.1、rocketmq-client-go'],
             ['IBM MQ FAP & REST v1/v2/v3', ':1414 (FAP) / :9443', '独立端口监听', '银行/政企存量 C/COBOL/Java MQI 与 IBM REST'],
             ['ActiveMQ OpenWire', ':61616 / :5672', '是 (OpenWire 魔数)', 'ActiveMQ Classic 5.x 老系统零改 JAR 接入'],
             ['STOMP 1.2 (TCP + WebSocket)', ':5672 / GET /ws', '是 (CONNECT/STOMP)', 'Spring WebSocket STOMP、浏览器与轻量脚本'],
@@ -287,7 +288,7 @@ kcat -C -b 127.0.0.1:9092 -t web.events -o beginning -c 1`,
     description:
       '全协议统一认证鉴权体系：PBKDF2 账号密码、作用域 API Token（amq_tok_*）、HS256 JWT（含 sub 身份声明）、五维资源 ACL 与无锁原子限流。',
     lead:
-      'AetherMQ 在全 9 种协议与管控台之间建立了统一的身份、细粒度权限与无锁限流平面。无论客户端来自 AMQP、MQTT、Kafka、OpenWire 还是 REST，都遵循同一套最小权限与配额规则。',
+      'AetherMQ 在全 10 种协议与管控台之间建立了统一的身份、细粒度权限与无锁限流平面。无论客户端来自 AMQP、MQTT、Kafka、RocketMQ、OpenWire 还是 REST，都遵循同一套最小权限与配额规则。',
     sections: [
       {
         heading: '三种统一认证凭据模式',

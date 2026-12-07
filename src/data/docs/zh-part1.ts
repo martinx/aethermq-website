@@ -60,7 +60,7 @@ curl -s -X DELETE "http://127.0.0.1:9443/api/v1/queues/orders.new/messages?wait_
       {
         heading: '3. 验证跨协议互通（MQTT → AMQP 零拷贝）',
         paragraphs: [
-          '全 9 种协议共享同一个零拷贝核心队列引擎。IoT 设备通过 MQTT 上报的数据，无需部署任何外部桥接组件，后端即可通过 RabbitMQ/AMQP 客户端或 REST 直接消费与排查：',
+          '全 10 种协议共享同一个零拷贝核心引擎。IoT 设备通过 MQTT 上报的数据，无需部署任何外部桥接组件，后端即可通过 RabbitMQ/AMQP 客户端或 REST 直接消费与排查：',
         ],
         code: {
           label: 'Shell — 跨协议发布与接入验证',
@@ -113,7 +113,7 @@ conn.close()
           rows: [
             ['Linux 生产环境（物理机 / 云主机）', 'x86_64、aarch64', 'Linux 5.10+ (io_uring)', '启用 Registered-Buffer io_uring WAL 与全速零拷贝网络'],
             ['Docker / Kubernetes StatefulSet', 'linux/amd64、linux/arm64', '宿主机 Linux 5.10+', '挂载本地 NVMe PVC，配置 ulimit 与 io_uring seccomp 策略'],
-            ['macOS 本地开发评估', 'Apple Silicon (aarch64)', 'macOS 13+', 'kqueue + POSIX WAL 兼容模式，完整支持全部 9 协议'],
+            ['macOS 本地开发评估', 'Apple Silicon (aarch64)', 'macOS 13+', 'kqueue + POSIX WAL 兼容模式，完整支持全部 10 协议'],
           ],
         },
       },

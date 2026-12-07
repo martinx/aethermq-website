@@ -25,8 +25,8 @@ const t = isZh
       product: '产品能力',
       features: '核心特性',
       featuresDesc: '无共享多核、冷卸载防 OOM、Multi-Raft 与 XA 2PC',
-      protocols: '全 9 协议矩阵',
-      protocolsDesc: 'AMQP 0-9-1/1.0、MQTT 5、Kafka、IBM MQ、AetherWire',
+      protocols: '全 10 协议矩阵',
+      protocolsDesc: 'AMQP 0-9-1/1.0、MQTT 5、Kafka、RocketMQ、IBM MQ、AetherWire',
       architecture: '底层架构深潜',
       architectureDesc: 'Thread-per-Core、io_uring O_DIRECT 与零锁插件链',
       console: 'Web 管控台与 TUI',
@@ -49,8 +49,8 @@ const t = isZh
       product: 'Product',
       features: 'Core Features',
       featuresDesc: 'Shared-Nothing cores, Cold Offload, Multi-Raft & XA 2PC',
-      protocols: '9-Protocol Matrix',
-      protocolsDesc: 'AMQP 0-9-1/1.0, MQTT 5, Kafka, IBM MQ & AetherWire',
+      protocols: '10-Protocol Matrix',
+      protocolsDesc: 'AMQP 0-9-1/1.0, MQTT 5, Kafka, RocketMQ, IBM MQ & AetherWire',
       architecture: 'Architecture',
       architectureDesc: 'Thread-per-Core SPSC, io_uring O_DIRECT & C-ABI Plugins',
       console: 'Web Console & TUI',
@@ -213,7 +213,7 @@ const t = isZh
             <p>{t.footerTagline}</p>
             <div class="footer-pills">
               <span class="badge badge-ga">Rust · Zero GC</span>
-              <span class="badge badge-cyan">9 Protocols GA</span>
+              <span class="badge badge-cyan">10 Protocols GA</span>
               <span class="badge badge-ember">aethermq.com</span>
             </div>
           </div>
@@ -233,6 +233,7 @@ const t = isZh
             <a href={`${prefix}/protocols#amqp10`}>AMQP 1.0 & JMS 2.0/3.0</a>
             <a href={`${prefix}/protocols#mqtt`}>MQTT 3.1.1 / 5.0 + WS</a>
             <a href={`${prefix}/protocols#ibmmq`}>IBM MQ FAP & REST</a>
+            <a href={`${prefix}/protocols#kafka`}>Kafka & RocketMQ 5.x</a>
             <a href={`${prefix}/protocols#kafka`}>Kafka Wire & AetherWire</a>
           </div>
 
