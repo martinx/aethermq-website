@@ -125,7 +125,7 @@ export const PROTOCOLS: ProtocolInfo[] = [
       zh: '浏览器实时推送、Spring WebSocket STOMP、轻量脚本客户端',
     },
     highlights: {
-      en: 'CONNECT/SEND/SUBSCRIBE/ACK/NACK/BEGIN/COMMIT/ABORT + heartbeats + SQL Selector headers',
+      en: 'CONNECT / SEND / SUBSCRIBE / ACK / NACK / BEGIN / COMMIT / ABORT + heartbeats + SQL Selector headers',
       zh: '完整 STOMP 1.2 事务与心跳帧 + SQL Selector 过滤头 + RFC 6455 WebSocket',
     },
     replaces: 'STOMP Gateways',
@@ -150,47 +150,222 @@ export const PROTOCOLS: ProtocolInfo[] = [
 
 export interface DocNavItem {
   slug: string;
+  category: string;
+  badge?: string;
+  readTime: { en: string; zh: string };
   title: { en: string; zh: string };
   desc: { en: string; zh: string };
 }
 
-export const DOC_NAV: DocNavItem[] = [
+export interface DocCategory {
+  id: string;
+  title: { en: string; zh: string };
+  desc: { en: string; zh: string };
+  items: DocNavItem[];
+}
+
+export const DOC_GROUPS: DocCategory[] = [
   {
-    slug: 'getting-started',
-    title: { en: 'Getting Started & Quickstart', zh: '快速开始（60 秒上手）' },
-    desc: { en: 'Install, launch single-port broker, send your first message.', zh: '安装单二进制、启动多协议端口并完成首次收发。' },
+    id: 'getting-started',
+    title: { en: 'Getting Started', zh: '快速入门' },
+    desc: {
+      en: 'Go from zero to a running multi-protocol broker in 60 seconds, with automated OS preflight tuning.',
+      zh: '60 秒启动单二进制多协议 Broker，并完成生产级内核参数自检与调优。',
+    },
+    items: [
+      {
+        slug: 'quickstart',
+        category: 'getting-started',
+        badge: 'Start Here',
+        readTime: { en: '4 min', zh: '4 分钟' },
+        title: { en: 'Quickstart (60 Seconds)', zh: '60 秒快速上手' },
+        desc: {
+          en: 'Launch aether serve, publish/consume across AMQP, MQTT & REST, and open the built-in Console.',
+          zh: '启动 aether serve，使用 AMQP/MQTT/REST 完成首次收发并打开内置管控台。',
+        },
+      },
+      {
+        slug: 'installation',
+        category: 'getting-started',
+        readTime: { en: '6 min', zh: '6 分钟' },
+        title: { en: 'Installation & OS Preflight Tuning', zh: '部署安装与内核自检调优' },
+        desc: {
+          en: 'Linux/macOS binary, Docker, Kubernetes StatefulSet, systemd, and automatic Preflight checks.',
+          zh: '单二进制、Docker/K8s 部署、systemd 服务化与启动期内核 Preflight 自检修复。',
+        },
+      },
+    ],
   },
   {
-    slug: 'protocols',
-    title: { en: '9 Protocols & Drop-in Migration', zh: '全 9 协议与零改造替换指南' },
-    desc: { en: 'Connect RabbitMQ, Qpid JMS, MQTT 5, Kafka, IBM MQ, OpenWire & STOMP.', zh: '无缝接入 RabbitMQ、JMS、MQTT 5、Kafka、IBM MQ 与 OpenWire。' },
+    id: 'architecture',
+    title: { en: 'Architecture & Reliability', zh: '核心架构与高可用' },
+    desc: {
+      en: 'Understand the Shared-Nothing io_uring core, durability tiers, capacity formulas, and Multi-Raft HA.',
+      zh: '深入 Shared-Nothing io_uring 引擎、三级持久性配置、容量规划公式与 Multi-Raft 高可用。',
+    },
+    items: [
+      {
+        slug: 'architecture',
+        category: 'architecture',
+        readTime: { en: '7 min', zh: '7 分钟' },
+        title: { en: 'Shared-Nothing Engine & Cold Offload', zh: 'Shared-Nothing 架构与冷热分层' },
+        desc: {
+          en: 'Thread-per-core execution, zero-copy Bytes fan-out, Single-Port Auto-Sniff, and S3/PG cold tier.',
+          zh: '核绑定事件循环、零拷贝扇出、单端口协议自识别与 S3/PG 冷存储分层。',
+        },
+      },
+      {
+        slug: 'durability',
+        category: 'architecture',
+        readTime: { en: '6 min', zh: '6 分钟' },
+        title: { en: 'Durability Tiers & Capacity Sizing', zh: '持久性分级与容量规划' },
+        desc: {
+          en: 'Transient, Async WAL, Sync fdatasync, Multi-Raft quorum, RAM/disk formulas & aether.json.',
+          zh: 'Transient/Async/Sync WAL、Multi-Raft 强一致、内存/磁盘估算公式与生产配置模板。',
+        },
+      },
+      {
+        slug: 'clustering',
+        category: 'architecture',
+        readTime: { en: '6 min', zh: '6 分钟' },
+        title: { en: 'Multi-Raft HA & Disaster Recovery', zh: 'Multi-Raft 集群高可用与容灾' },
+        desc: {
+          en: '3/5-node Raft quorum, 186 ms automatic failover, cross-AZ topologies, backup and recovery.',
+          zh: '3/5 节点 Multi-Raft 仲裁、186 ms 自动选主切换、跨 AZ 部署与备份恢复。',
+        },
+      },
+    ],
   },
   {
-    slug: 'aetherwire',
-    title: { en: 'AetherWire v1 Binary Spec', zh: 'AetherWire v1 二进制协议规范' },
-    desc: { en: '16-byte LE wire layout, 9 OpCodes, and Rust/Python/Go clients.', zh: '16 字节帧头、9 个 OpCode 及 Rust/Python/Go 极简客户端。' },
+    id: 'protocols',
+    title: { en: 'Protocols & Migration', zh: '多协议接入与迁移' },
+    desc: {
+      en: 'Drop-in migration guides and wire-level specs for all 9 native protocols on a unified queue core.',
+      zh: '全 9 种原生协议的零改造替换指南、跨协议桥接与线级二进制协议规范。',
+    },
+    items: [
+      {
+        slug: 'protocols',
+        category: 'protocols',
+        readTime: { en: '5 min', zh: '5 分钟' },
+        title: { en: '9-Protocol Matrix & Cross-Protocol Bridge', zh: '全 9 协议矩阵与跨协议桥接' },
+        desc: {
+          en: 'Single-port protocol detection, unified addressing, and zero-copy cross-protocol message routing.',
+          zh: '单端口自动协议探测、统一队列命名空间与跨协议零拷贝互通。',
+        },
+      },
+      {
+        slug: 'amqp-rabbitmq-jms',
+        category: 'protocols',
+        readTime: { en: '7 min', zh: '7 分钟' },
+        title: { en: 'AMQP 0-9-1 / 1.0, RabbitMQ & JMS', zh: 'RabbitMQ 与 JMS 零改造迁移' },
+        desc: {
+          en: 'Migrate Spring AMQP, Pika, Celery & Qpid JMS 2.0/Jakarta 3.0 with full Exchanges, DLX & Selectors.',
+          zh: 'Spring AMQP、Pika、Qpid JMS 2.0/Jakarta 3.0 零改代码接入，支持死信、延迟与 SQL 选择器。',
+        },
+      },
+      {
+        slug: 'mqtt-iot',
+        category: 'protocols',
+        readTime: { en: '6 min', zh: '6 分钟' },
+        title: { en: 'MQTT 5.0 IoT & WebSocket Gateway', zh: 'MQTT 5.0 物联网与 WebSocket' },
+        desc: {
+          en: 'Million-connection Segment Trie, QoS 0/1/2, $share groups, 0x8E takeover, LWT & browser WS.',
+          zh: '百万级 O(depth) 路由树、QoS 0/1/2、共享订阅、0x8E 原子接管、遗嘱消息与浏览器 WS。',
+        },
+      },
+      {
+        slug: 'aetherwire',
+        category: 'protocols',
+        badge: '15.08M/s',
+        readTime: { en: '6 min', zh: '6 分钟' },
+        title: { en: 'AetherWire v1 Binary Spec & SDKs', zh: 'AetherWire v1 二进制协议与 SDK' },
+        desc: {
+          en: '16-byte LE wire format, 9 OpCodes, FrameBatch vectorization, and Rust/Python/Go minimal clients.',
+          zh: '16 字节小端帧头、9 个 OpCode、批量帧向量化及 Rust/Python/Go 极简客户端。',
+        },
+      },
+      {
+        slug: 'kafka-ibmmq',
+        category: 'protocols',
+        readTime: { en: '6 min', zh: '6 分钟' },
+        title: { en: 'Kafka, IBM MQ, OpenWire & STOMP', zh: 'Kafka、IBM MQ、OpenWire 与 STOMP' },
+        desc: {
+          en: 'Connect Kafka SASL PLAIN, legacy IBM MQ FAP (:1414) & REST, ActiveMQ OpenWire and STOMP 1.2.',
+          zh: '接入 Kafka SASL PLAIN、存量 IBM MQ FAP/REST、ActiveMQ OpenWire 与 STOMP 1.2。',
+        },
+      },
+    ],
   },
   {
-    slug: 'durability',
-    title: { en: 'Durability Tiers & Capacity Sizing', zh: '持久性分级配置与容量规划' },
-    desc: { en: 'Transient/Async/Sync WAL, Multi-Raft modes, aether.json templates.', zh: '三级持久性、Multi-Raft 模式、生产 aether.json 模板与容量公式。' },
+    id: 'security',
+    title: { en: 'Security, Quotas & Extensibility', zh: '安全认证、限流与扩展' },
+    desc: {
+      en: 'Enterprise authentication, scoped API Tokens & JWTs, 5-dim ACLs, lock-free quotas, plugins and XA 2PC.',
+      zh: '企业级多凭据认证、API Token/JWT、五维资源 ACL、无锁原子限流、动态插件与 XA 分布式事务。',
+    },
+    items: [
+      {
+        slug: 'auth-tokens-quotas',
+        category: 'security',
+        badge: 'New',
+        readTime: { en: '8 min', zh: '8 分钟' },
+        title: { en: 'Auth, API Tokens, JWT, ACL & Quotas', zh: '账号认证、API Token、JWT、ACL 与限流' },
+        desc: {
+          en: 'PBKDF2 passwords, amq_tok_* API tokens, HS256 JWT sub claims, 5-dim Resource ACLs & rate quotas.',
+          zh: 'PBKDF2 账密、amq_tok_* 令牌、HS256 JWT sub 身份、五维 ACL 权限控制与无锁原子限流。',
+        },
+      },
+      {
+        slug: 'plugins-transactions',
+        category: 'security',
+        readTime: { en: '6 min', zh: '6 分钟' },
+        title: { en: 'Dynamic Plugins, Audit & XA 2PC', zh: '三层动态插件、审计回滚与 XA 事务' },
+        desc: {
+          en: 'C-ABI Native / Embedded / Webhook plugins, PostgreSQL config history rollback & XA 2PC.',
+          zh: 'C-ABI 原生/内嵌/Webhook 三层插件、PostgreSQL 配置版本回滚与 XA 两阶段提交。',
+        },
+      },
+    ],
   },
   {
-    slug: 'operations',
-    title: { en: 'Web Console, SSH TUI & Ops SOPs', zh: 'Web 管控台、SSH TUI 与排障手册' },
-    desc: { en: '10-module Console, MQTT Lens, aether top/ctl, and 6 SOPs.', zh: '10 模块管控台、MQTT 透镜、SSH top/ctl 与 6 大排障 SOP。' },
-  },
-  {
-    slug: 'security-plugins',
-    title: { en: 'RBAC, Audit Rollback & Plugins', zh: 'RBAC 安全、审计回滚与动态插件' },
-    desc: { en: 'TLS 1.3/mTLS, 5-role RBAC, PostgreSQL history, C-ABI Native plugins.', zh: 'TLS 1.3/mTLS、5 角色 RBAC、PG 配置版本回滚与三层动态插件。' },
-  },
-  {
-    slug: 'ai-mcp',
-    title: { en: 'AI Agent MCP & SSE Streaming', zh: 'AI Agent MCP 与 SSE 实时流' },
-    desc: { en: '15 built-in MCP JSON-RPC tools and filtered SSE event streams.', zh: '内置 15 个标准 MCP 运维工具与 SQL 过滤实时 SSE 事件流。' },
+    id: 'operations',
+    title: { en: 'Operations & AI Automation', zh: '运维观测与 AI 自动化' },
+    desc: {
+      en: 'Built-in Web Console, SSH TUI, Preflight diagnostics, Prometheus metrics, SOPs, and 15 AI MCP tools.',
+      zh: '内置 Web 管控台、SSH TUI、启动自检告警、Prometheus 指标、6 大排障 SOP 与 15 个 AI MCP 工具。',
+    },
+    items: [
+      {
+        slug: 'operations',
+        category: 'operations',
+        readTime: { en: '7 min', zh: '7 分钟' },
+        title: { en: 'Web Console, SSH TUI & Ops SOPs', zh: 'Web 管控台、SSH TUI 与排障 SOP' },
+        desc: {
+          en: '10-module Console, Preflight warning banner, MQTT Lens, aether top/ctl & 6 production SOPs.',
+          zh: '10 模块管控台、自检告警横幅、MQTT 透镜、aether top/ctl 与 6 大生产排障手册。',
+        },
+      },
+      {
+        slug: 'ai-mcp',
+        category: 'operations',
+        readTime: { en: '5 min', zh: '5 分钟' },
+        title: { en: 'AI Agent MCP (15 Tools) & Filtered SSE', zh: 'AI Agent MCP 与 SQL 过滤 SSE 流' },
+        desc: {
+          en: 'Connect Claude / Cursor via JSON-RPC 2.0 MCP tools and consume SQL-92 filtered SSE streams.',
+          zh: '通过 15 个标准 MCP 工具接入 Claude/Cursor，并订阅带 SQL 过滤的实时 SSE 事件流。',
+        },
+      },
+    ],
   },
 ];
+
+export const DOC_NAV: DocNavItem[] = DOC_GROUPS.flatMap((g) => g.items);
+
+export const DOC_SLUG_ALIASES: Record<string, string> = {
+  'getting-started': 'quickstart',
+  'security-plugins': 'auth-tokens-quotas',
+};
 
 export const SITE_META = {
   name: 'AetherMQ',

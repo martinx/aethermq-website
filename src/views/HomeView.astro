@@ -57,11 +57,11 @@ const p = isZh ? '/zh' : '';
           <a href={`${p}/download`} class="btn btn-primary">
             {isZh ? '获取单二进制试用包' : 'Get Evaluation Binary'} →
           </a>
-          <a href={`${p}/benchmarks`} class="btn btn-secondary">
-            {isZh ? '查看 4 核实测基准' : '4-vCPU Benchmarks'}
+          <a href={`${p}/docs/quickstart`} class="btn btn-secondary">
+            {isZh ? '60 秒快速上手' : '60s Quickstart'}
           </a>
-          <a href={`${p}/docs/getting-started`} class="btn btn-secondary">
-            {isZh ? '公开文档中心' : 'Documentation'}
+          <a href={`${p}/benchmarks`} class="btn btn-secondary">
+            {isZh ? '4 核实测基准' : 'Benchmarks'}
           </a>
         </div>
 
@@ -335,15 +335,19 @@ const p = isZh ? '/zh' : '';
     gap: clamp(28px, 3.6vw, 56px);
     align-items: center;
   }
+  .hero-left,
+  .hero-right {
+    min-width: 0;
+  }
   .hero-left {
     text-align: left;
   }
   .hero h1 {
     margin: 0 0 18px;
-    font-size: clamp(2.25rem, 4vw, 3.65rem);
+    font-size: clamp(1.88rem, 4.2vw, 3.65rem);
     font-weight: 850;
     letter-spacing: -0.04em;
-    line-height: 1.07;
+    line-height: 1.12;
     color: var(--text-strong);
   }
   .hero-lead {
@@ -556,8 +560,10 @@ const p = isZh ? '/zh' : '';
     }
   }
   @media (max-width: 720px) {
-    .hero { padding: 98px 0 48px; }
+    .hero { padding: 92px 0 44px; }
     .hero-metrics-2x2 { grid-template-columns: 1fr; }
-    .cta-banner { padding: 26px 20px; }
+    .cta-banner { padding: 24px 18px; }
+    .telemetry-board { padding: 16px; }
+    .tb-bar-row { grid-template-columns: 76px 1fr 62px; gap: 8px; }
   }
 </style>

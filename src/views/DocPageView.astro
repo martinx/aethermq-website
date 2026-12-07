@@ -1,7 +1,8 @@
 ---
 import DocsLayout from '../layouts/DocsLayout.astro';
-import { DOCS_EN, DOCS_ZH } from '../data/docs';
+import { resolveDoc, type DocCallout } from '../data/docs';
 import type { Locale } from '../data/site';
+import { renderInlineCode } from '../utils/format';
 
 interface Props {
   slug: string;
@@ -9,78 +10,126 @@ interface Props {
 }
 
 const { slug, locale = 'en' } = Astro.props;
-const map = locale === 'zh' ? DOCS_ZH : DOCS_EN;
-const doc = map[slug] ?? map['getting-started'];
+const isZh = locale === 'zh';
+const doc = resolveDoc(slug, locale);
+
 const toc = doc.sections.map((sec, idx) => ({
   id: `sec-${idx}`,
   text: sec.heading,
 }));
+
+function normalizeCallout(c: DocCallout | string): DocCallout {
+  if (typeof c === 'string') {
+    return { type: 'note', title: isZh ? '提示' : 'Note', text: c };
+  }
+  const defaultTitles: Record<DocCallout['type'], { en: string; zh: string }> = {
+    tip: { en: 'Tip', zh: '工程建议' },
+    note: { en: 'Note', zh: '说明' },
+    warn: { en: 'Important', zh: '生产注意' },
+  };
+  return {
+    type: c.type,
+    title: c.title ?? (isZh ? defaultTitles[c.type].zh : defaultTitles[c.type].en),
+    text: c.text,
+  };
+}
 ---
 
 <DocsLayout title={doc.title} description={doc.description} slug={doc.slug} locale={locale} toc={toc}>
   <h1>{doc.title}</h1>
-  <p class="doc-lead">{doc.lead}</p>
+  <p class="doc-lead" set:html={renderInlineCode(doc.lead)} />
 
-  {doc.sections.map((sec, sIdx) => (
-    <section id={`sec-${sIdx}`}>
-      <h2>{sec.heading}</h2>
+  {doc.sections.map((sec, sIdx) => {
+    const secId = `sec-${sIdx}`;
+    const callout = sec.callout ? normalizeCallout(sec.callout) : null;
+    return (
+      <section id={secId} class="doc-section">
+        <h2>
+          <span>{sec.heading}</span>
+          <a href={`#${secId}`} class="anchor-hash" aria-label={`Link to ${sec.heading}`}>#</a>
+        </h2>
 
-      {sec.paragraphs?.map((para) => (
-        <p>{para}</p>
-      ))}
+        {sec.paragraphs?.map((para) => (
+          <p set:html={renderInlineCode(para)} />
+        ))}
 
-      {sec.bullets && (
-        <ul>
-          {sec.bullets.map((b) => (
-            <li>{b}</li>
-          ))}
-        </ul>
-      )}
+        {sec.bullets && (
+          <ul>
+            {sec.bullets.map((b) => (
+              <li set:html={renderInlineCode(b)} />
+            ))}
+          </ul>
+        )}
 
-      {sec.table && (
-        <div class="table-wrap" style="margin: 18px 0 24px;">
-          <table class="data-table">
-            <thead>
-              <tr>
-                {sec.table.headers.map((h) => (
-                  <th>{h}</th>
-                ))}
-              </tr>
-            </thead>
-            <tbody>
-              {sec.table.rows.map((row) => (
+        {sec.table && (
+          <div class="table-wrap doc-table-wrap">
+            <table class="data-table">
+              <thead>
                 <tr>
-                  {row.map((cell, cIdx) => (
-                    <td>{cIdx === 0 ? <strong>{cell}</strong> : cell}</td>
+                  {sec.table.headers.map((h) => (
+                    <th set:html={renderInlineCode(h)} />
                   ))}
                 </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      )}
-
-      {sec.code && (
-        <div class="code-box" style="margin: 16px 0 22px;">
-          <div class="code-box-head">
-            <span>{sec.code.label}</span>
-            <button type="button" class="copy-btn" data-copy-target={`doc-code-${slug}-${sIdx}`}>Copy</button>
+              </thead>
+              <tbody>
+                {sec.table.rows.map((row) => (
+                  <tr>
+                    {row.map((cell, cIdx) => (
+                      <td>
+                        {cIdx === 0 ? (
+                          <strong set:html={renderInlineCode(cell)} />
+                        ) : (
+                          <span set:html={renderInlineCode(cell)} />
+                        )}
+                      </td>
+                    ))}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
           </div>
-          <pre id={`doc-code-${slug}-${sIdx}`}>{sec.code.body}</pre>
-        </div>
-      )}
+        )}
 
-      {sec.callout && (
-        <blockquote>{sec.callout}</blockquote>
-      )}
-    </section>
-  ))}
+        {sec.code && (
+          <div class="code-box doc-code-box">
+            <div class="code-box-head">
+              <span>{sec.code.label}</span>
+              <button
+                type="button"
+                class="copy-btn"
+                data-copy-target={`doc-code-${doc.slug}-${sIdx}`}
+              >
+                {isZh ? '复制' : 'Copy'}
+              </button>
+            </div>
+            <pre id={`doc-code-${doc.slug}-${sIdx}`}>{sec.code.body}</pre>
+          </div>
+        )}
+
+        {callout && (
+          <div class={`doc-callout ${callout.type}`} role="note">
+            {callout.title && <strong class="callout-label">{callout.title}</strong>}
+            <span set:html={renderInlineCode(callout.text)} />
+          </div>
+        )}
+      </section>
+    );
+  })}
 </DocsLayout>
 
 <style>
-  .doc-lead {
-    font-size: 1.06rem;
-    color: var(--text-muted);
-    margin-bottom: 24px;
+  .doc-section {
+    scroll-margin-top: calc(var(--header-h) + 28px);
+  }
+  .doc-table-wrap {
+    margin: 18px 0 24px;
+  }
+  .doc-code-box {
+    margin: 18px 0 24px;
+  }
+  @media (max-width: 900px) {
+    .doc-section {
+      scroll-margin-top: calc(var(--header-h) + 64px);
+    }
   }
 </style>

@@ -136,7 +136,7 @@ const t = isZh
           </div>
 
           <a href={`${prefix}/benchmarks`} class={`nav-link ${activeNav === 'benchmarks' ? 'active' : ''}`}>{t.benchmarks}</a>
-          <a href={`${prefix}/docs/getting-started`} class={`nav-link ${activeNav === 'docs' ? 'active' : ''}`}>{t.docs}</a>
+          <a href={`${prefix}/docs`} class={`nav-link ${activeNav === 'docs' ? 'active' : ''}`}>{t.docs}</a>
           <a href={`${prefix}/enterprise`} class={`nav-link ${activeNav === 'enterprise' ? 'active' : ''}`}>{t.enterprise}</a>
           <a href={`${prefix}/contact`} class={`nav-link ${activeNav === 'contact' ? 'active' : ''}`}>{t.contact}</a>
         </nav>
@@ -184,12 +184,17 @@ const t = isZh
       </div>
 
       <div id="mobile-drawer" class="mobile-drawer">
+        <div class="m-group-label">{t.product}</div>
         <a href={`${prefix}/features`}>{t.features}</a>
         <a href={`${prefix}/protocols`}>{t.protocols}</a>
         <a href={`${prefix}/architecture`}>{t.architecture}</a>
         <a href={`${prefix}/console`}>{t.console}</a>
         <a href={`${prefix}/benchmarks`}>{t.benchmarks}</a>
-        <a href={`${prefix}/docs/getting-started`}>{t.docs}</a>
+        <div class="m-group-label">{t.docs}</div>
+        <a href={`${prefix}/docs`}>{isZh ? '文档中心总览' : 'Documentation Hub'}</a>
+        <a href={`${prefix}/docs/quickstart`}>{isZh ? '60 秒快速上手' : '60-Second Quickstart'}</a>
+        <a href={`${prefix}/docs/auth-tokens-quotas`}>{isZh ? '认证、Token 与限流' : 'Auth, Tokens & Quotas'}</a>
+        <div class="m-group-label">{t.enterprise}</div>
         <a href={`${prefix}/enterprise`}>{t.enterprise}</a>
         <a href={`${prefix}/download`}>{t.download}</a>
         <a href={`${prefix}/contact`}>{t.contact}</a>
@@ -233,11 +238,11 @@ const t = isZh
 
           <div class="footer-col">
             <h4>{t.colDocs}</h4>
-            <a href={`${prefix}/docs/getting-started`}>{isZh ? '60 秒快速上手' : 'Quickstart'}</a>
+            <a href={`${prefix}/docs`}>{isZh ? '文档中心总览' : 'Docs Center Hub'}</a>
+            <a href={`${prefix}/docs/quickstart`}>{isZh ? '60 秒快速上手' : 'Quickstart'}</a>
             <a href={`${prefix}/docs/aetherwire`}>AetherWire v1 Spec</a>
-            <a href={`${prefix}/docs/durability`}>{isZh ? '持久性分级与容量规划' : 'Durability & Sizing'}</a>
-            <a href={`${prefix}/docs/operations`}>{isZh ? '管控台与运维排障手册' : 'Console & Ops Manual'}</a>
-            <a href={`${prefix}/docs/ai-mcp`}>{isZh ? 'AI MCP 与 Agent SSE' : 'AI MCP & Agent SSE'}</a>
+            <a href={`${prefix}/docs/auth-tokens-quotas`}>{isZh ? '账密、Token 与限流' : 'Auth, Tokens & Quotas'}</a>
+            <a href={`${prefix}/docs/operations`}>{isZh ? '管控台与运维排障' : 'Console & Ops SOPs'}</a>
           </div>
 
           <div class="footer-col">
@@ -304,12 +309,12 @@ const t = isZh
   }
   .nav-inner-full {
     width: 100%;
-    height: 68px;
-    padding: 0 clamp(18px, 2.4vw, 40px);
+    height: var(--header-h);
+    padding: 0 clamp(14px, 2.4vw, 40px);
     display: grid;
     grid-template-columns: 1fr auto 1fr;
     align-items: center;
-    gap: 16px;
+    gap: 12px;
   }
   .brand-link {
     display: inline-flex;
@@ -467,18 +472,33 @@ const t = isZh
   .mobile-drawer {
     display: none;
     flex-direction: column;
-    padding: 14px 24px 20px;
+    padding: 12px var(--edge-pad) 24px;
     border-top: 1px solid var(--border);
     background: var(--bg-card-solid);
+    max-height: calc(100vh - var(--header-h));
+    overflow-y: auto;
+    box-shadow: var(--shadow-lg);
   }
   .mobile-drawer.open {
     display: flex;
   }
+  .m-group-label {
+    font-size: 0.72rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--text-muted);
+    margin: 14px 0 4px;
+  }
+  .m-group-label:first-child {
+    margin-top: 4px;
+  }
   .mobile-drawer a {
-    padding: 10px 0;
+    padding: 10px 4px;
     color: var(--text-strong);
+    font-size: 0.94rem;
     font-weight: 600;
-    border-bottom: 1px solid var(--border);
+    border-bottom: 1px solid var(--border-subtle);
   }
   .site-footer {
     border-top: 1px solid var(--border);

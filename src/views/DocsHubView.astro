@@ -1,0 +1,461 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { DOC_GROUPS, DOC_NAV, type Locale } from '../data/site';
+
+interface Props {
+  locale?: Locale;
+}
+
+const { locale = 'en' } = Astro.props;
+const isZh = locale === 'zh';
+const baseDocs = isZh ? '/zh/docs' : '/docs';
+---
+
+<BaseLayout
+  title={isZh ? '技术文档中心' : 'Documentation'}
+  description={
+    isZh
+      ? 'AetherMQ 官方技术文档：60 秒快速上手、内核自检调优、Shared-Nothing 架构、9 协议迁移、认证与限流、运维 SOP 与 AI MCP。'
+      : 'Official AetherMQ documentation: 60-second quickstart, OS preflight tuning, Shared-Nothing architecture, 9-protocol migration, Auth/API Tokens/Quotas, Ops SOPs & AI MCP.'
+  }
+  locale={locale}
+  activeNav="docs"
+>
+  <section class="hub-hero">
+    <div class="container">
+      <div class="hub-hero-grid">
+        <div class="hub-hero-copy">
+          <div class="hub-kicker">{isZh ? '技术文档中心 · 5 大分类 · 14 篇核心指南' : 'Documentation · 5 Categories · 14 Technical Guides'}</div>
+          <h1>{isZh ? 'AetherMQ 开发者与架构师文档' : 'AetherMQ Documentation'}</h1>
+          <p class="hub-lead">
+            {isZh
+              ? '按入门部署、核心架构、多协议迁移、安全限流与运维 AI 五大模块系统组织，所有命令与配置均可在生产环境直接落地。'
+              : 'Organized by engineering workflow—from a 60-second single-binary quickstart to Multi-Raft clustering, 9-protocol migration, fine-grained API Tokens & Quotas, and AI MCP automation.'}
+          </p>
+
+          <div class="hub-search-box">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="11" cy="11" r="8" />
+              <path d="m21 21-4.3-4.3" />
+            </svg>
+            <input
+              type="search"
+              id="hub-doc-search"
+              placeholder={isZh ? '搜索文档主题（如 Quickstart、MQTT、Token、限流、io_uring、MCP）...' : 'Search guides (e.g. Quickstart, MQTT, API Token, Quotas, io_uring, MCP)...'}
+              aria-label={isZh ? '搜索技术文档' : 'Search documentation'}
+            />
+            <span class="hub-count" id="hub-doc-count">{DOC_NAV.length} {isZh ? '篇' : 'guides'}</span>
+          </div>
+        </div>
+
+        <!-- Featured Quickstart Card -->
+        <div class="hub-quickstart-card">
+          <div class="qs-head">
+            <span class="qs-pill">{isZh ? '推荐起点 · 60 秒上手' : 'Start Here · 60s Quickstart'}</span>
+            <span class="qs-ver">aether v1.0</span>
+          </div>
+          <h2>{isZh ? '一条命令拉起全 9 协议 Broker' : 'Launch all 9 protocols in one command'}</h2>
+          <div class="code-box qs-code">
+            <div class="code-box-head">
+              <span>Shell</span>
+              <button type="button" class="copy-btn" data-copy-target="hub-qs-cmd">{isZh ? '复制' : 'Copy'}</button>
+            </div>
+            <pre id="hub-qs-cmd">{`./aether serve --data-dir ./data \\
+  --listen 0.0.0.0:5672 --rest-listen 0.0.0.0:9443
+
+# Open Web Console: http://127.0.0.1:9443/`}</pre>
+          </div>
+          <div class="qs-actions">
+            <a href={`${baseDocs}/quickstart`} class="btn btn-primary btn-sm">
+              {isZh ? '阅读 60 秒快速上手 →' : 'Read 60s Quickstart →'}
+            </a>
+            <a href={`${baseDocs}/installation`} class="btn btn-ghost btn-sm">
+              {isZh ? '内核自检与部署' : 'Install & Preflight'}
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Quick Category Anchor Strip -->
+  <div class="hub-cat-strip">
+    <div class="container hub-cat-links">
+      {DOC_GROUPS.map((group) => (
+        <a href={`#cat-${group.id}`} class="hub-cat-pill">
+          <span>{isZh ? group.title.zh : group.title.en}</span>
+          <span class="cat-num">{group.items.length}</span>
+        </a>
+      ))}
+    </div>
+  </div>
+
+  <!-- 5 Categorized Sections -->
+  <section class="hub-catalog">
+    <div class="container">
+      {DOC_GROUPS.map((group, gIdx) => (
+        <div class="hub-group-section" id={`cat-${group.id}`} data-hub-group>
+          <div class="hub-group-head">
+            <div class="hub-group-num">{String(gIdx + 1).padStart(2, '0')}</div>
+            <div>
+              <h2>{isZh ? group.title.zh : group.title.en}</h2>
+              <p>{isZh ? group.desc.zh : group.desc.en}</p>
+            </div>
+          </div>
+
+          <div class="hub-cards-grid">
+            {group.items.map((item) => (
+              <a
+                href={`${baseDocs}/${item.slug}`}
+                class="hub-doc-item"
+                data-hub-item
+                data-search={`${item.title.en} ${item.title.zh} ${item.desc.en} ${item.desc.zh} ${group.title.en} ${group.title.zh}`.toLowerCase()}
+              >
+                <div class="hub-doc-top">
+                  <h3>{isZh ? item.title.zh : item.title.en}</h3>
+                  {item.badge && <span class="hub-badge">{item.badge}</span>}
+                </div>
+                <p>{isZh ? item.desc.zh : item.desc.en}</p>
+                <div class="hub-doc-foot">
+                  <span>{isZh ? `预计阅读 ${item.readTime.zh}` : `${item.readTime.en} read`}</span>
+                  <span class="hub-arrow">→</span>
+                </div>
+              </a>
+            ))}
+          </div>
+        </div>
+      ))}
+
+      <div id="hub-empty-state" class="hub-empty" style="display: none;">
+        <p>{isZh ? '未找到匹配文档，试试搜索 Quickstart、MQTT、Token、限流 或 MCP。' : 'No matching guides found. Try searching Quickstart, MQTT, Token, Quotas, or MCP.'}</p>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<script define:vars={{ isZh, totalCount: DOC_NAV.length }}>
+  const input = document.getElementById('hub-doc-search');
+  const countEl = document.getElementById('hub-doc-count');
+  const emptyEl = document.getElementById('hub-empty-state');
+
+  input?.addEventListener('input', () => {
+    const q = (input.value || '').trim().toLowerCase();
+    let totalVisible = 0;
+
+    document.querySelectorAll('[data-hub-group]').forEach((group) => {
+      let groupVisible = 0;
+      group.querySelectorAll('[data-hub-item]').forEach((card) => {
+        const hay = card.dataset.search || '';
+        const match = !q || hay.includes(q);
+        card.style.display = match ? '' : 'none';
+        if (match) {
+          groupVisible++;
+          totalVisible++;
+        }
+      });
+      group.style.display = groupVisible > 0 ? '' : 'none';
+    });
+
+    if (countEl) {
+      countEl.textContent = isZh ? `${totalVisible} / ${totalCount} 篇` : `${totalVisible} / ${totalCount} guides`;
+    }
+    if (emptyEl) {
+      emptyEl.style.display = totalVisible === 0 ? 'block' : 'none';
+    }
+  });
+</script>
+
+<style>
+  .hub-hero {
+    padding: calc(var(--header-h) + 44px) 0 42px;
+    border-bottom: 1px solid var(--border-subtle);
+  }
+  .hub-hero-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+    gap: clamp(24px, 4vw, 52px);
+    align-items: center;
+  }
+  .hub-kicker {
+    font-size: 0.78rem;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: var(--brand-cyan);
+    margin-bottom: 10px;
+  }
+  .hub-hero-copy h1 {
+    margin: 0 0 14px;
+    font-size: clamp(2rem, 4vw, 2.9rem);
+    font-weight: 850;
+    letter-spacing: -0.03em;
+    line-height: 1.12;
+    color: var(--text-strong);
+  }
+  .hub-lead {
+    margin: 0 0 24px;
+    font-size: 1.02rem;
+    line-height: 1.72;
+    color: var(--text-muted);
+    max-width: 60ch;
+  }
+  .hub-search-box {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 14px;
+    border-radius: 10px;
+    border: 1px solid var(--border-strong);
+    background: var(--bg-elevated);
+    max-width: 560px;
+  }
+  .hub-search-box:focus-within {
+    border-color: var(--brand-cyan);
+    box-shadow: 0 0 0 3px rgba(0, 229, 255, 0.12);
+  }
+  .hub-search-box svg {
+    color: var(--text-muted);
+    flex-shrink: 0;
+  }
+  .hub-search-box input {
+    width: 100%;
+    border: none;
+    outline: none;
+    background: transparent;
+    color: var(--text-strong);
+    font-size: 0.92rem;
+    font-family: var(--font-sans);
+  }
+  .hub-count {
+    flex-shrink: 0;
+    font-size: 0.74rem;
+    font-family: var(--font-mono);
+    color: var(--text-muted);
+    padding: 2px 7px;
+    border-radius: 6px;
+    background: var(--bg-subtle);
+  }
+
+  .hub-quickstart-card {
+    padding: 22px 24px;
+    border-radius: 14px;
+    border: 1px solid var(--border);
+    background: var(--bg-elevated);
+    min-width: 0;
+  }
+  .qs-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+  .qs-pill {
+    font-size: 0.73rem;
+    font-weight: 700;
+    color: var(--brand-green);
+    background: rgba(16, 185, 129, 0.12);
+    border: 1px solid rgba(16, 185, 129, 0.28);
+    padding: 3px 9px;
+    border-radius: 999px;
+  }
+  .qs-ver {
+    font-size: 0.74rem;
+    font-family: var(--font-mono);
+    color: var(--text-muted);
+  }
+  .hub-quickstart-card h2 {
+    margin: 0 0 14px;
+    font-size: 1.15rem;
+    font-weight: 750;
+    color: var(--text-strong);
+  }
+  .qs-code {
+    margin-bottom: 16px;
+  }
+  .qs-code pre {
+    padding: 12px 14px;
+    font-size: 0.79rem;
+  }
+  .qs-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  .hub-cat-strip {
+    border-bottom: 1px solid var(--border-subtle);
+    background: var(--bg-elevated);
+    padding: 12px 0;
+    position: sticky;
+    top: var(--header-h);
+    z-index: 30;
+  }
+  .hub-cat-links {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+  }
+  .hub-cat-links::-webkit-scrollbar {
+    display: none;
+  }
+  .hub-cat-pill {
+    flex-shrink: 0;
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 6px 12px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: var(--bg);
+    color: var(--text);
+    font-size: 0.82rem;
+    font-weight: 600;
+  }
+  .hub-cat-pill:hover {
+    border-color: var(--brand-cyan);
+    color: var(--brand-cyan);
+    opacity: 1;
+  }
+  .cat-num {
+    font-size: 0.72rem;
+    font-family: var(--font-mono);
+    color: var(--text-muted);
+  }
+
+  .hub-catalog {
+    padding: 44px 0 84px;
+  }
+  .hub-group-section {
+    padding: 32px 0;
+    border-bottom: 1px solid var(--border-subtle);
+    scroll-margin-top: calc(var(--header-h) + 64px);
+  }
+  .hub-group-section:first-child {
+    padding-top: 4px;
+  }
+  .hub-group-section:last-of-type {
+    border-bottom: none;
+  }
+  .hub-group-head {
+    display: flex;
+    align-items: flex-start;
+    gap: 16px;
+    margin-bottom: 22px;
+  }
+  .hub-group-num {
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+    font-weight: 800;
+    color: var(--brand-cyan);
+    padding: 4px 8px;
+    border-radius: 7px;
+    background: rgba(0, 229, 255, 0.08);
+    border: 1px solid rgba(0, 229, 255, 0.22);
+    margin-top: 2px;
+  }
+  .hub-group-head h2 {
+    margin: 0 0 5px;
+    font-size: 1.35rem;
+    font-weight: 780;
+    letter-spacing: -0.02em;
+    color: var(--text-strong);
+  }
+  .hub-group-head p {
+    margin: 0;
+    font-size: 0.92rem;
+    color: var(--text-muted);
+    max-width: 68ch;
+  }
+  .hub-cards-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 330px), 1fr));
+    gap: 14px;
+  }
+  .hub-doc-item {
+    display: flex;
+    flex-direction: column;
+    padding: 18px 20px;
+    border-radius: 12px;
+    border: 1px solid var(--border);
+    background: var(--bg-elevated);
+    transition: border-color 0.16s ease, transform 0.16s ease;
+  }
+  .hub-doc-item:hover {
+    border-color: var(--brand-cyan);
+    transform: translateY(-2px);
+    opacity: 1;
+  }
+  .hub-doc-top {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 8px;
+  }
+  .hub-doc-item h3 {
+    margin: 0;
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--text-strong);
+    line-height: 1.35;
+  }
+  .hub-badge {
+    flex-shrink: 0;
+    font-size: 0.68rem;
+    font-weight: 700;
+    font-family: var(--font-mono);
+    padding: 2px 7px;
+    border-radius: 999px;
+    background: rgba(0, 229, 255, 0.12);
+    color: var(--brand-cyan);
+    border: 1px solid rgba(0, 229, 255, 0.25);
+  }
+  .hub-doc-item p {
+    margin: 0 0 14px;
+    font-size: 0.87rem;
+    line-height: 1.62;
+    color: var(--text-muted);
+    flex: 1;
+  }
+  .hub-doc-foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 0.77rem;
+    font-family: var(--font-mono);
+    color: var(--text-muted);
+    padding-top: 10px;
+    border-top: 1px solid var(--border-subtle);
+  }
+  .hub-arrow {
+    color: var(--brand-cyan);
+    font-weight: 700;
+    transition: transform 0.16s ease;
+  }
+  .hub-doc-item:hover .hub-arrow {
+    transform: translateX(3px);
+  }
+  .hub-empty {
+    text-align: center;
+    padding: 48px 20px;
+    color: var(--text-muted);
+  }
+
+  @media (max-width: 980px) {
+    .hub-hero-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+  @media (max-width: 640px) {
+    .hub-hero {
+      padding-top: calc(var(--header-h) + 28px);
+    }
+    .hub-quickstart-card {
+      padding: 18px;
+    }
+  }
+</style>

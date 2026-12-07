@@ -1,6 +1,6 @@
 ---
 import BaseLayout from './BaseLayout.astro';
-import { DOC_NAV, type Locale } from '../data/site';
+import { DOC_GROUPS, DOC_NAV, type Locale } from '../data/site';
 
 interface Props {
   title: string;
@@ -14,146 +14,403 @@ const { title, description, slug, locale = 'en', toc = [] } = Astro.props;
 const isZh = locale === 'zh';
 const baseDocs = isZh ? '/zh/docs' : '/docs';
 
+const currentMeta = DOC_NAV.find((d) => d.slug === slug);
+const currentGroup = DOC_GROUPS.find((g) => g.id === currentMeta?.category);
 const idx = DOC_NAV.findIndex((d) => d.slug === slug);
 const prevDoc = idx > 0 ? DOC_NAV[idx - 1] : null;
 const nextDoc = idx >= 0 && idx < DOC_NAV.length - 1 ? DOC_NAV[idx + 1] : null;
 ---
 
-<BaseLayout title={`${title} — Docs`} description={description} locale={locale} activeNav="docs">
-  <div class="container docs-shell">
-    <aside class="docs-sidebar" aria-label="Documentation Sidebar">
-      <div class="docs-sidebar-title">
-        {isZh ? 'AetherMQ 公开文档' : 'AetherMQ Documentation'}
+<BaseLayout title={`${title} — ${isZh ? '文档' : 'Docs'}`} description={description} locale={locale} activeNav="docs">
+  <div class="docs-frame">
+    <!-- Mobile sticky sub-header -->
+    <div class="docs-mobile-bar">
+      <button type="button" class="docs-menu-trigger" id="docs-drawer-btn" aria-expanded="false" aria-controls="docs-sidebar-pane">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+          <path d="M4 6h16M4 12h16M4 18h10" />
+        </svg>
+        <span>{isZh ? '文档目录' : 'Docs Menu'}</span>
+      </button>
+      <span class="docs-mobile-crumb">
+        {currentGroup ? (isZh ? currentGroup.title.zh : currentGroup.title.en) : (isZh ? '文档中心' : 'Docs')}
+      </span>
+    </div>
+
+    <!-- Backdrop for mobile drawer -->
+    <div class="docs-backdrop" id="docs-backdrop" aria-hidden="true"></div>
+
+    <!-- Left Categorized Sidebar -->
+    <aside class="docs-sidebar-pane" id="docs-sidebar-pane" aria-label={isZh ? '文档导航' : 'Documentation Sidebar'}>
+      <div class="docs-sidebar-top">
+        <a href={baseDocs} class="docs-hub-link">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" />
+            <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z" />
+          </svg>
+          <span>{isZh ? '文档中心总览' : 'Docs Overview'}</span>
+        </a>
+        <button type="button" class="docs-drawer-close" id="docs-drawer-close" aria-label={isZh ? '关闭目录' : 'Close menu'}>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+            <path d="M18 6 6 18M6 6l12 12" />
+          </svg>
+        </button>
       </div>
-      <ul class="docs-nav-list">
-        {DOC_NAV.map((item) => (
+
+      <div class="docs-search-wrap">
+        <svg class="docs-search-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="11" cy="11" r="8" />
+          <path d="m21 21-4.3-4.3" />
+        </svg>
+        <input
+          type="search"
+          id="docs-sidebar-filter"
+          class="docs-search-input"
+          placeholder={isZh ? '筛选文档标题或主题...' : 'Filter docs...'}
+          aria-label={isZh ? '筛选文档' : 'Filter documentation'}
+        />
+      </div>
+
+      <nav id="docs-sidebar-nav">
+        {DOC_GROUPS.map((group) => (
+          <div class="docs-group" data-doc-group>
+            <div class="docs-group-title">{isZh ? group.title.zh : group.title.en}</div>
+            <ul class="docs-nav-list">
+              {group.items.map((item) => (
+                <li data-doc-item data-search={`${item.title.en} ${item.title.zh} ${item.desc.en} ${item.desc.zh}`.toLowerCase()}>
+                  <a
+                    href={`${baseDocs}/${item.slug}`}
+                    class={item.slug === slug ? 'active' : ''}
+                  >
+                    <span class="docs-nav-label">{isZh ? item.title.zh : item.title.en}</span>
+                    {item.badge && <span class="docs-mini-badge">{item.badge}</span>}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))}
+      </nav>
+    </aside>
+
+    <!-- Main Natural Reading Column -->
+    <main class="docs-main-pane">
+      <article class="docs-prose">
+        <div class="docs-meta-bar">
+          <nav class="docs-breadcrumb" aria-label="Breadcrumb">
+            <a href={baseDocs}>{isZh ? '文档中心' : 'Docs'}</a>
+            <span>/</span>
+            {currentGroup && (
+              <>
+                <span class="crumb-cat">{isZh ? currentGroup.title.zh : currentGroup.title.en}</span>
+                <span>/</span>
+              </>
+            )}
+            <span class="crumb-current">{title}</span>
+          </nav>
+          {currentMeta && (
+            <span class="docs-read-time">
+              {isZh ? `约 ${currentMeta.readTime.zh}` : `${currentMeta.readTime.en} read`}
+            </span>
+          )}
+        </div>
+
+        <slot />
+
+        <nav class="docs-pager" aria-label={isZh ? '上下篇导航' : 'Article pagination'}>
+          {prevDoc ? (
+            <a href={`${baseDocs}/${prevDoc.slug}`} class="pager-card">
+              <span class="pager-dir">← {isZh ? '上一篇' : 'Previous'}</span>
+              <strong>{isZh ? prevDoc.title.zh : prevDoc.title.en}</strong>
+            </a>
+          ) : <div />}
+
+          {nextDoc ? (
+            <a href={`${baseDocs}/${nextDoc.slug}`} class="pager-card pager-next">
+              <span class="pager-dir">{isZh ? '下一篇' : 'Next'} →</span>
+              <strong>{isZh ? nextDoc.title.zh : nextDoc.title.en}</strong>
+            </a>
+          ) : <div />}
+        </nav>
+      </article>
+    </main>
+
+    <!-- Right Sticky On-This-Page TOC -->
+    <aside class="docs-toc-pane" aria-label={isZh ? '本页目录' : 'On This Page'}>
+      <div class="docs-toc-title">{isZh ? '本页目录' : 'On This Page'}</div>
+      <ul class="docs-toc-list" id="docs-toc-list">
+        {toc.map((item, i) => (
           <li>
-            <a
-              href={`${baseDocs}/${item.slug}`}
-              class={item.slug === slug ? 'active' : ''}
-            >
-              {isZh ? item.title.zh : item.title.en}
+            <a href={`#${item.id}`} data-toc-link={item.id} class={i === 0 ? 'active' : ''}>
+              {item.text}
             </a>
           </li>
         ))}
       </ul>
 
-      <div class="docs-cta-box">
-        <strong>{isZh ? '需要企业版试用包？' : 'Need Enterprise Binaries?'}</strong>
-        <p>
-          {isZh
-            ? '获取 Linux / macOS 单二进制评估包与架构师 1v1 PoC 支持。'
-            : 'Download single-binary evaluation builds or book a PoC architecture review.'}
-        </p>
-        <a href={isZh ? '/zh/download' : '/download'} class="btn btn-primary btn-sm" style="width: 100%;">
-          {isZh ? '获取试用二进制' : 'Get Evaluation Binary'}
+      <div class="toc-footer-links">
+        <a href={isZh ? '/zh/download' : '/download'}>
+          {isZh ? '↓ 获取企业评估二进制' : '↓ Get Evaluation Binary'}
+        </a>
+        <a href={isZh ? '/zh/benchmarks' : '/benchmarks'}>
+          {isZh ? '↗ 查看 4 vCPU 实测基准' : '↗ View 4 vCPU Benchmarks'}
         </a>
       </div>
-    </aside>
-
-    <article class="docs-article">
-      <div class="docs-breadcrumb">
-        <a href={isZh ? '/zh' : '/'}>{isZh ? '首页' : 'Home'}</a>
-        <span>/</span>
-        <a href={`${baseDocs}/getting-started`}>{isZh ? '文档中心' : 'Docs'}</a>
-        <span>/</span>
-        <span>{title}</span>
-      </div>
-
-      <slot />
-
-      <div class="docs-pager">
-        {prevDoc ? (
-          <a href={`${baseDocs}/${prevDoc.slug}`} class="pager-card">
-            <span class="pager-dir">← {isZh ? '上一篇' : 'Previous'}</span>
-            <strong>{isZh ? prevDoc.title.zh : prevDoc.title.en}</strong>
-          </a>
-        ) : <div />}
-
-        {nextDoc ? (
-          <a href={`${baseDocs}/${nextDoc.slug}`} class="pager-card pager-next">
-            <span class="pager-dir">{isZh ? '下一篇' : 'Next'} →</span>
-            <strong>{isZh ? nextDoc.title.zh : nextDoc.title.en}</strong>
-          </a>
-        ) : <div />}
-      </div>
-    </article>
-
-    <aside class="docs-toc" aria-label="On This Page">
-      <div class="docs-toc-title">{isZh ? '本页目录' : 'On This Page'}</div>
-      <ul class="docs-toc-list">
-        {toc.map((item) => (
-          <li>
-            <a href={`#${item.id}`}>{item.text}</a>
-          </li>
-        ))}
-      </ul>
     </aside>
   </div>
 </BaseLayout>
 
+<script>
+  // 1. Mobile Docs Drawer toggle
+  const drawerBtn = document.getElementById('docs-drawer-btn');
+  const drawerClose = document.getElementById('docs-drawer-close');
+  const sidebarPane = document.getElementById('docs-sidebar-pane');
+  const backdrop = document.getElementById('docs-backdrop');
+
+  function setDrawer(open: boolean) {
+    sidebarPane?.classList.toggle('open', open);
+    backdrop?.classList.toggle('open', open);
+    drawerBtn?.setAttribute('aria-expanded', open ? 'true' : 'false');
+    document.body.style.overflow = open ? 'hidden' : '';
+  }
+
+  drawerBtn?.addEventListener('click', () => {
+    const isOpen = sidebarPane?.classList.contains('open');
+    setDrawer(!isOpen);
+  });
+  drawerClose?.addEventListener('click', () => setDrawer(false));
+  backdrop?.addEventListener('click', () => setDrawer(false));
+
+  // 2. Instant Sidebar Filter
+  const filterInput = document.getElementById('docs-sidebar-filter') as HTMLInputElement | null;
+  filterInput?.addEventListener('input', () => {
+    const q = (filterInput.value || '').trim().toLowerCase();
+    document.querySelectorAll<HTMLElement>('[data-doc-group]').forEach((group) => {
+      let visibleCount = 0;
+      group.querySelectorAll<HTMLElement>('[data-doc-item]').forEach((li) => {
+        const hay = li.dataset.search || '';
+        const match = !q || hay.includes(q);
+        li.style.display = match ? '' : 'none';
+        if (match) visibleCount++;
+      });
+      group.style.display = visibleCount > 0 ? '' : 'none';
+    });
+  });
+
+  // 3. Lightweight ScrollSpy for Right TOC
+  const tocLinks = Array.from(document.querySelectorAll<HTMLAnchorElement>('[data-toc-link]'));
+  const sections = tocLinks
+    .map((a) => document.getElementById(a.dataset.tocLink || ''))
+    .filter((el): el is HTMLElement => Boolean(el));
+
+  if (sections.length > 0 && 'IntersectionObserver' in window) {
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const visible = entries
+          .filter((e) => e.isIntersecting)
+          .sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top);
+        if (visible.length > 0) {
+          const activeId = visible[0].target.id;
+          tocLinks.forEach((a) => {
+            a.classList.toggle('active', a.dataset.tocLink === activeId);
+          });
+        }
+      },
+      { rootMargin: '-84px 0px -65% 0px', threshold: 0 }
+    );
+    sections.forEach((sec) => observer.observe(sec));
+  }
+</script>
+
 <style>
-  .docs-cta-box {
-    margin-top: 22px;
-    padding: 16px;
-    border-radius: 12px;
-    background: rgba(0, 229, 255, 0.06);
-    border: 1px solid rgba(0, 229, 255, 0.22);
+  .docs-sidebar-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 14px;
   }
-  .docs-cta-box strong {
-    display: block;
-    font-size: 0.88rem;
+  .docs-hub-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.84rem;
+    font-weight: 700;
     color: var(--text-strong);
-    margin-bottom: 6px;
+    padding: 5px 8px;
+    border-radius: 7px;
   }
-  .docs-cta-box p {
-    margin: 0 0 12px;
-    font-size: 0.8rem;
-    color: var(--text-muted);
-    line-height: 1.5;
+  .docs-hub-link:hover {
+    background: var(--bg-subtle);
+    color: var(--brand-cyan);
+    opacity: 1;
+  }
+  .docs-drawer-close {
+    display: none;
+    align-items: center;
+    justify-content: center;
+    width: 30px;
+    height: 30px;
+    border-radius: 7px;
+    border: 1px solid var(--border);
+    background: var(--bg-subtle);
+    color: var(--text);
+    cursor: pointer;
+  }
+  .docs-nav-list a {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .docs-nav-label {
+    min-width: 0;
+  }
+  .docs-mini-badge {
+    flex-shrink: 0;
+    font-size: 0.65rem;
+    font-weight: 700;
+    padding: 1px 6px;
+    border-radius: 999px;
+    background: rgba(0, 229, 255, 0.12);
+    color: var(--brand-cyan);
+    border: 1px solid rgba(0, 229, 255, 0.25);
+    font-family: var(--font-mono);
+  }
+  .docs-meta-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 18px;
   }
   .docs-breadcrumb {
     display: flex;
     align-items: center;
-    gap: 8px;
-    font-size: 0.82rem;
+    flex-wrap: wrap;
+    gap: 7px;
+    font-size: 0.81rem;
     color: var(--text-muted);
-    margin-bottom: 18px;
+  }
+  .docs-breadcrumb a {
+    color: var(--text-muted);
+  }
+  .docs-breadcrumb a:hover {
+    color: var(--brand-cyan);
+  }
+  .crumb-cat {
+    color: var(--brand-cyan);
+    font-weight: 600;
+  }
+  .crumb-current {
+    color: var(--text);
+  }
+  .docs-read-time {
+    font-size: 0.76rem;
+    font-family: var(--font-mono);
+    color: var(--text-muted);
+    padding: 2px 8px;
+    border-radius: 6px;
+    background: var(--bg-subtle);
+    border: 1px solid var(--border-subtle);
   }
   .docs-pager {
     display: grid;
     grid-template-columns: 1fr 1fr;
-    gap: 16px;
-    margin-top: 44px;
-    padding-top: 24px;
-    border-top: 1px solid var(--border);
+    gap: 14px;
+    margin-top: 52px;
+    padding-top: 26px;
+    border-top: 1px solid var(--border-subtle);
   }
   .pager-card {
     display: flex;
     flex-direction: column;
-    padding: 14px 18px;
-    border-radius: 12px;
+    padding: 15px 18px;
+    border-radius: 10px;
     border: 1px solid var(--border);
-    background: var(--bg-card);
+    background: var(--bg-elevated);
+    transition: border-color 0.16s ease, transform 0.16s ease;
   }
   .pager-card:hover {
-    border-color: var(--border-strong);
+    border-color: var(--brand-cyan);
+    transform: translateY(-1px);
+    opacity: 1;
   }
   .pager-next {
     text-align: right;
   }
   .pager-dir {
-    font-size: 0.76rem;
+    font-size: 0.74rem;
     color: var(--text-muted);
     margin-bottom: 4px;
+    font-weight: 600;
   }
   .pager-card strong {
-    font-size: 0.94rem;
+    font-size: 0.92rem;
     color: var(--text-strong);
+    line-height: 1.35;
+  }
+  .toc-footer-links {
+    margin-top: 26px;
+    padding-top: 18px;
+    border-top: 1px solid var(--border-subtle);
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+  }
+  .toc-footer-links a {
+    font-size: 0.79rem;
+    color: var(--text-muted);
+    font-weight: 500;
+  }
+  .toc-footer-links a:hover {
+    color: var(--brand-cyan);
+    opacity: 1;
+  }
+  .docs-menu-trigger {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 6px 11px;
+    border-radius: 7px;
+    border: 1px solid var(--border);
+    background: var(--bg-subtle);
+    color: var(--text-strong);
+    font-size: 0.82rem;
+    font-weight: 600;
+    cursor: pointer;
+    font-family: var(--font-sans);
+  }
+  .docs-mobile-crumb {
+    font-size: 0.8rem;
+    color: var(--text-muted);
+    font-weight: 600;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .docs-backdrop {
+    display: none;
+    position: fixed;
+    inset: var(--header-h) 0 0 0;
+    background: rgba(2, 6, 15, 0.56);
+    backdrop-filter: blur(2px);
+    z-index: 85;
+  }
+  .docs-backdrop.open {
+    display: block;
+  }
+  @media (max-width: 900px) {
+    .docs-drawer-close {
+      display: inline-flex;
+    }
   }
   @media (max-width: 640px) {
     .docs-pager {
       grid-template-columns: 1fr;
+    }
+    .pager-next {
+      text-align: left;
     }
   }
 </style>

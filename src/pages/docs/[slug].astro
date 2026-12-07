@@ -1,9 +1,13 @@
 ---
 import DocPageView from '../../views/DocPageView.astro';
-import { DOC_NAV } from '../../data/site';
+import { DOC_NAV, DOC_SLUG_ALIASES } from '../../data/site';
 
 export function getStaticPaths() {
-  return DOC_NAV.map((item) => ({ params: { slug: item.slug } }));
+  const slugs = new Set<string>([
+    ...DOC_NAV.map((item) => item.slug),
+    ...Object.keys(DOC_SLUG_ALIASES),
+  ]);
+  return Array.from(slugs).map((slug) => ({ params: { slug } }));
 }
 
 const { slug } = Astro.params;
