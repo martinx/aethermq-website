@@ -20,8 +20,8 @@ export const PROTOCOLS: ProtocolInfo[] = [
       zh: 'Spring AMQP、RabbitTemplate、Python Pika/Celery、Go amqp091-go、Rust lapin',
     },
     highlights: {
-      en: 'VHost, Direct/Fanout/Topic/Headers/Delayed Exchanges, Publisher Confirms, Basic.Qos, DLX, Priority 0–9',
-      zh: 'VHost、全类型 Exchange、Publisher Confirms 批量确认、Basic.Qos、死信 DLX、0–9 优先级',
+      en: 'VHost, Direct/Fanout/Topic/Headers/Delayed Exchanges, Publisher Confirms, Basic.Qos, DLX, x-queue-type=stream on Pool B',
+      zh: 'VHost、全类型 Exchange、Publisher Confirms、Basic.Qos、DLX、x-queue-type=stream 共享池 B 无限回溯',
     },
     replaces: 'RabbitMQ 3.x / 4.x',
     status: 'GA',
@@ -50,8 +50,8 @@ export const PROTOCOLS: ProtocolInfo[] = [
       zh: 'Paho、MQTT.js、Rumqttc、嵌入式 RTOS、车联网与工业 IoT 终端、浏览器 WebSocket',
     },
     highlights: {
-      en: 'O(depth) Segment Trie, QoS 0/1/2, $share Shared Subs, Atomic Takeover (0x8E), LWT, Retained, ~2 KiB Idle RAM',
-      zh: 'O(depth) 前缀树、QoS 0/1/2、$share 共享订阅、0x8E 原子接管、LWT、Retained、空闲缓冲收缩',
+      en: 'O(depth) Trie, QoS 0/1/2, $share Subs, 0x8E Takeover, LWT, Persistent Sessions & Retained (Group 0 Raft), ~2 KiB Idle RAM',
+      zh: 'O(depth) 前缀树、QoS 0/1/2、$share 共享订阅、0x8E 原子接管、LWT、持久化会话与 Retained（重启不丢）',
     },
     replaces: 'EMQX / HiveMQ / Mosquitto',
     status: 'GA',
@@ -73,17 +73,32 @@ export const PROTOCOLS: ProtocolInfo[] = [
   },
   {
     id: 'kafka',
-    name: 'Kafka Wire Protocol',
-    ports: ':9092',
+    name: 'Kafka Wire Protocol (Pool B StreamLog)',
+    ports: ':9092 / :9093 TLS',
     ecosystems: {
-      en: 'kafka-clients, librdkafka, Flink, Spark, Debezium CDC, Vector, Go Sarama/Franz-go',
-      zh: 'kafka-clients、librdkafka、Flink/Spark、CDC 日志管道、Go Franz-go',
+      en: 'kafka-clients 3.x, Spring Kafka, kafka-python, librdkafka, Flink, Spark, Debezium CDC, Go Franz-go',
+      zh: 'kafka-clients 3.x、Spring Kafka、kafka-python、librdkafka、Flink/Spark、CDC、Go Franz-go',
     },
     highlights: {
-      en: 'ApiVersions, Metadata, Produce, Fetch, ConsumerGroup, OffsetCommit + zero-copy cross-protocol queue bridge',
-      zh: 'Produce/Fetch/ConsumerGroup/OffsetCommit + 与企业队列双向零拷贝映射 (KAFKA.<topic>)',
+      en: 'Persistent Pool B .slog/.cqi, gzip/snappy/lz4/zstd, Headers, Idempotence, Tx + read_committed LSO, Rebalance, SCRAM-SHA-256/512, Wire ACL/Configs, 256 MiB frames, Multi-Raft acks=all',
+      zh: '池 B 持久化 .slog/.cqi、4 种压缩、Headers、幂等/事务(read_committed)、Rebalance、SCRAM-SHA-256/512、Wire ACL/Configs、256 MiB 大帧、Multi-Raft acks=all',
     },
-    replaces: 'Apache Kafka (Edge/Unified)',
+    replaces: 'Apache Kafka / Redpanda',
+    status: 'GA',
+  },
+  {
+    id: 'rocketmq',
+    name: 'Apache RocketMQ 4.x / 5.x (NameServer + Broker)',
+    ports: ':9876 / :9877 TLS',
+    ecosystems: {
+      en: 'RocketMQ Java/SpringBoot/Go/Python/C++ Remoting clients — single-port NameServer + Broker, zero extra processes',
+      zh: 'RocketMQ 4.x/5.x Remoting 客户端，单端口合一 NameServer+Broker（无需独立 NameServer 进程）',
+    },
+    highlights: {
+      en: '48B .cqi 64-bit tag_hash pre-filter, SQL-92 Selector, 18 delay levels + arbitrary ms timer, Half-Tx active check (39), LOCK_BATCH_MQ, %RETRY%/%DLQ%, HMAC-SHA1 ACL',
+      zh: '48B .cqi 64位 tag_hash 零载荷预过滤、SQL-92 过滤、18 档延迟/任意定时、Half 事务主动回查(39)、顺序锁、%RETRY%/%DLQ%、HMAC-SHA1 ACL',
+    },
+    replaces: 'Apache RocketMQ 4.x / 5.x',
     status: 'GA',
   },
   {
@@ -248,7 +263,7 @@ export const DOC_GROUPS: DocCategory[] = [
         slug: 'protocols',
         category: 'protocols',
         readTime: { en: '5 min', zh: '5 分钟' },
-        title: { en: '9-Protocol Matrix & Cross-Protocol Bridge', zh: '全 9 协议矩阵与跨协议桥接' },
+        title: { en: '10-Protocol Matrix & Cross-Protocol Bridge', zh: '全 10 协议矩阵与跨协议桥接' },
         desc: {
           en: 'Single-port protocol detection, unified addressing, and zero-copy cross-protocol message routing.',
           zh: '单端口自动协议探测、统一队列命名空间与跨协议零拷贝互通。',

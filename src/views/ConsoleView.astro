@@ -12,15 +12,15 @@ const p = isZh ? '/zh' : '';
 
 const modules = [
   { num: '01', name: isZh ? 'Overview 总览、OS 遥测与 Preflight 告警' : 'Overview, Host OS Telemetry & Preflight Banner', desc: isZh ? '顶部内置启动期 OS/内核 Preflight 黄色告警横幅（支持一键复制修复命令）；汇集服务端 1s 滑动吞吐、连接/在途/WAL 健康度、20 桶 Log2 直方图、9 协议流量与 CPU/RSS/FD/网卡实时遥测。' : 'Top collapsible Preflight warning banner (1-click Copy Fix for nofile/io_uring/somaxconn/TLS expiry), plus 1s sliding rates, 20-bucket Log2 histograms, 9-protocol breakdown, and host CPU/RSS/FD/NIC telemetry.' },
-  { num: '02', name: isZh ? 'Cluster & Multi-Raft' : 'Cluster & Multi-Raft HA', desc: isZh ? '可视化观测 Group 0 元数据与全部 Data Shard-Groups 角色、Term、Commit/Applied，支持计划内零停机 Transfer Leader。' : 'Inspect Group 0 metadata and Data Shard-Groups (Role, Term, Commit/Applied) with 1-click zero-downtime Transfer Leader.' },
+  { num: '02', name: isZh ? 'Cluster、Multi-Raft 与在线扩缩容' : 'Cluster, Multi-Raft HA & Online ConfChange', desc: isZh ? '可视化观测 Group 0 元数据与全部 Data Shard-Groups 角色、Term、Commit/Applied，支持在线 Add/Remove 节点扩缩容、Graceful Step-Down 与计划内零停机 Transfer Leader。' : 'Inspect Group 0 metadata and Data Shard-Groups with online Add/Remove Node scaling, Graceful Step-Down, and 1-click zero-downtime Transfer Leader.' },
   { num: '03', name: isZh ? 'Connections & Channels' : 'Connections & Force Kick', desc: isZh ? '全协议活跃连接清单（协议、来源 IP、认证主体、Shard、收发流量），支持异常/卡死消费端一键 Kick 踢断并释放未确认消息。' : 'Live view of all protocol connections with principal, shard, traffic stats, and audited 1-click Kick to release stuck consumers.' },
   { num: '04', name: isZh ? 'Queues & Workbench' : 'Queues & Message Workbench', desc: isZh ? '队列创建/删除、无损 Browse（支持 CorrelId & SQL-92 Selector）、在线测试发送、Purge 立即回收 WAL 段与 DLQ 死信重放。' : 'Create/delete queues, non-destructive Browse with CorrelId & SQL-92 Selector, live publish, instant WAL-reclaiming Purge, and DLQ Replay.' },
-  { num: '05', name: isZh ? 'Topology & 协议透镜 (含 MQTT)' : 'Topology & Protocol Lenses (incl. MQTT)', desc: isZh ? '全 9 协议矩阵 + AMQP 0-9-1 Exchanges/Bindings + MQTT 3.1.1/5.0 专属透镜（会话/Kick/Retained/在线发布）+ Kafka 透镜。' : '9-protocol GA matrix plus dedicated AMQP 0-9-1, MQTT 3.1.1/5.0 (KPIs, Sessions/Kick, Retained, Publish), and Kafka Lenses.' },
+  { num: '05', name: isZh ? '全 10 协议专属透镜与池 B 全局流检索' : '10-Protocol Lenses & Pool B Stream Search', desc: isZh ? '全 10 协议 GA 矩阵 + AMQP 0-9-1 + MQTT 5.0 + Kafka 流透镜（扩分区/删除/重置位点/池 B 4-KPI + O(1) Key/MsgId 检索）+ RocketMQ 5.x 透镜（Half-Tx/%DLQ% 一键重投）。' : '10-protocol GA matrix plus dedicated AMQP 0-9-1, MQTT 5.0, Kafka Lens (partition expand, offset reset, Pool B O(1) Key/MsgId search), and RocketMQ 5.x Lens (Half-Tx & 1-click %DLQ% replay).' },
   { num: '06', name: isZh ? 'Transactions 分布式事务' : 'XA 2PC & Half Transactions', desc: isZh ? '观测所有 Prepared / In-Doubt 事务与 WAL Pinning LSN，支持填写审计原因执行 Heuristic Commit / Rollback 人工裁决。' : 'Monitor Prepared / In-Doubt XA and Half-Message transactions, WAL Pinning LSN, and audited Heuristic Commit/Rollback.' },
   { num: '07', name: isZh ? 'Plugins 动态插件治理' : 'Dynamic Plugins & Circuit Breakers', desc: isZh ? '三层插件在线加载/启停/热重载/卸载、queue_patterns 白名单配置、调用/拒绝统计与熔断器一键 Reset。' : 'Hot-load, enable/disable, reload, and unload 3-tier plugins with queue_patterns allowlists, invocation metrics, and breaker reset.' },
   { num: '08', name: isZh ? 'Policies & 配置版本回滚' : 'Policies & Config Version Rollback', desc: isZh ? '四层持久性策略增删改、TLS/Auth 零停机热重载，以及 PostgreSQL 配置快照 Diff 对比与任意历史版本一键回滚。' : 'Manage 4-tier durability policies, zero-downtime TLS/Auth reload, and 1-click rollback to any PostgreSQL configuration snapshot.' },
   { num: '09', name: isZh ? 'RBAC、API Tokens、五维 ACL 与无锁限流' : 'RBAC, API Tokens, 5-Dim ACL & Quotas', desc: isZh ? '双模式登录窗（账密换取 HS256 JWT 或 API Token 直登）、5 角色 15 权限矩阵、PBKDF2 用户管理、amq_tok_* 作用域令牌签发/轮换/吊销踢断，以及五维资源 ACL 与 5 项无锁限流配额。' : 'Dual-mode Login Modal (Password -> HS256 JWT or API Token), 5-role RBAC, PBKDF2 users, scoped amq_tok_* token mint/rotate/revoke+kick, 5-dim Resource ACLs, and lock-free per-principal rate/conn quotas.' },
-  { num: '10', name: isZh ? 'PG Audit & AI MCP Studio' : 'PG Audit History & AI MCP Studio', desc: isZh ? 'PostgreSQL 安全审计、操作流水与时序快照查询；内置 15 个 MCP 工具可视化调用器与 Agent SSE 实时流调试器。' : 'Query PostgreSQL security audit, operation logs, and metric history; invoke 15 MCP tools and test filtered Agent SSE streams live.' },
+  { num: '10', name: isZh ? '运行日志、Webhook 阈值告警、PG 审计与 AI MCP' : 'Runtime Logs, Webhook Alerts, PG Audit & AI MCP', desc: isZh ? '2,000 条内存环形运行日志在线检索、自定义阈值 Webhook 告警规则（队列深度/Kafka Lag/磁盘/Raft 离线）、PG 审计流水、SHA-256 热备份恢复，以及 15 工具 AI MCP & SSE 调试器。' : 'Live in-memory runtime log search, custom Webhook threshold alerting rules (depth/lag/disk/Raft), PG audit history, SHA-256 hot backup/restore, and 15-tool AI MCP & SSE Studio.' },
 ];
 ---
 
@@ -96,7 +96,14 @@ aether ctl validate-config /etc/aethermq/aether.json
 aether ctl purge BACKLOG.QUEUE
 
 # Planned zero-downtime Multi-Raft leadership transfer
-aether ctl transfer-leader --group 1 --target 2`}</pre>
+aether ctl transfer-leader --group 1 --target 2
+
+# SHA-256 verified hot backup & cross-host restore
+aether ctl backup --data-dir /var/lib/aether --out /backup/snap-01
+aether ctl restore --from /backup/snap-01 --data-dir /var/lib/aether
+
+# Active-active cross-DC geo-replication with anti-loop
+aether mirror --source http://dc1:9443 --target http://dc2:9443 --origin-id dc1 --target-id dc2`}</pre>
         </div>
       </div>
     </div>

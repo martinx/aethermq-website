@@ -30,27 +30,27 @@ const p = isZh ? '/zh' : '';
       <div class="hero-left">
         <div class="eyebrow">
           <span class="dot"></span>
-          {isZh ? 'Enterprise v1.0 GA · 纯 Rust 零 GC · 全 9 大协议原生互通' : 'Enterprise v1.0 GA · Pure Rust · Zero GC · 9 Native Protocols'}
+          {isZh ? 'Enterprise v1.0 GA · 纯 Rust 零 GC · 全 10 大协议原生互通' : 'Enterprise v1.0 GA · Pure Rust · Zero GC · 10 Native Protocols'}
         </div>
 
         <h1>
           {isZh ? (
             <>
               一个纯 Rust 零拷贝内核<br />
-              <span class="gradient-text">统一九大企业消息协议</span>
+              <span class="gradient-text">统一十大企业消息与流协议</span>
             </>
           ) : (
             <>
               One Pure-Rust Kernel.<br />
-              <span class="gradient-text">Nine Enterprise Protocols.</span>
+              <span class="gradient-text">Ten Enterprise Protocols.</span>
             </>
           )}
         </h1>
 
         <p class="hero-lead">
           {isZh
-            ? '告别多套割裂的消息集群与 GC 尾延迟抖动。AetherMQ 基于 Shared-Nothing Thread-per-Core 架构，将 RabbitMQ、IBM MQ、ActiveMQ/JMS、EMQX (MQTT 5) 与 Kafka 流融为单一原生二进制，在 4 核机器上跑出千万级吞吐与金融级 RPO=0。'
-            : 'Eliminate fragmented broker fleets and JVM/BEAM tail-latency spikes. Built on a Shared-Nothing Thread-per-Core Rust kernel, AetherMQ unifies RabbitMQ, IBM MQ, JMS/Artemis, MQTT 5 IoT, and Kafka workloads into one ultra-fast commercial binary.'}
+            ? '告别多套割裂的消息与流集群及 GC 尾延迟抖动。AetherMQ 基于双池顺序 WAL 与 Shared-Nothing 多核架构，将 RabbitMQ、IBM MQ、ActiveMQ/JMS、EMQX (MQTT 5)、Kafka 与 RocketMQ 融为单一原生二进制，在 4 核机器上跑出千万级吞吐与金融级 RPO=0。'
+            : 'Eliminate fragmented broker fleets and JVM/BEAM tail-latency spikes. Built on Dual-Pool Sequential WAL and a Shared-Nothing Thread-per-Core Rust kernel, AetherMQ unifies RabbitMQ, IBM MQ, JMS/Artemis, MQTT 5 IoT, Kafka, and RocketMQ into one ultra-fast commercial binary.'}
         </p>
 
         <div class="hero-actions">
@@ -70,7 +70,7 @@ const p = isZh ? '/zh' : '';
             <span>{isZh ? '单二进制一键启动（全协议自动嗅探 + 内嵌 Web 管控台）' : 'Single Binary Launch · Multi-Protocol Auto-Sniff + Web Console'}</span>
             <button type="button" class="copy-btn" data-copy-target="hero-cli-cmd">Copy</button>
           </div>
-          <pre id="hero-cli-cmd">aether serve --shards 4 --data-dir /var/lib/aether --bind 0.0.0.0:5672 --mqtt-bind 0.0.0.0:1883 --rest-bind 0.0.0.0:9443</pre>
+          <pre id="hero-cli-cmd">aether serve --shards 4 --data-dir /var/lib/aether --bind 0.0.0.0:5672 --kafka-bind 0.0.0.0:9092 --rocketmq-bind 0.0.0.0:9876 --mqtt-bind 0.0.0.0:1883 --rest-bind 0.0.0.0:9443</pre>
         </div>
       </div>
 
@@ -136,6 +136,7 @@ const p = isZh ? '/zh' : '';
             <span>MQTT 5.0 + WS</span>
             <span>IBM MQ FAP</span>
             <span>Kafka Wire</span>
+            <span>RocketMQ 5.x</span>
             <span>AetherWire</span>
             <span>OpenWire</span>
             <span>STOMP 1.2</span>
@@ -150,8 +151,8 @@ const p = isZh ? '/zh' : '';
   <section class="section section-alt">
     <div class="container">
       <div class="section-header">
-        <div class="eyebrow">{isZh ? '架构收敛 · 一顶五' : 'Consolidate Your Messaging Stack'}</div>
-        <h2>{isZh ? '一套 AetherMQ，零代码平替五类传统中间件' : 'Replace Five Legacy Broker Clusters With One Binary'}</h2>
+        <div class="eyebrow">{isZh ? '架构收敛 · 一顶六' : 'Consolidate Your Messaging & Streaming Stack'}</div>
+        <h2>{isZh ? '一套 AetherMQ，零代码平替六类传统中间件' : 'Replace Six Legacy Broker Clusters With One Binary'}</h2>
         <p>
           {isZh
             ? '无需修改存量业务 SDK，原端口原协议直连，跨协议消息在内核层零拷贝实时互通，大幅降低服务器、许可与运维人力成本。'
@@ -192,11 +193,11 @@ const p = isZh ? '/zh' : '';
 
         <div class="card">
           <div class="icon-box">🤖</div>
-          <h3>{isZh ? '统一流式与 AI 总线' : 'Unified Streams & AI'}</h3>
+          <h3>{isZh ? '平替 Kafka / RocketMQ 与 AI 总线' : 'Drop-in Kafka, RocketMQ & AI'}</h3>
           <p>
             {isZh
-              ? '原生 Kafka Wire (:9092) + AetherWire 千万级总线 + 内置 15 工具 AI MCP 服务端与 SQL-92 过滤实时 Agent SSE 流。'
-              : 'Native Kafka Wire (:9092) + 15M/s AetherWire + 15 built-in AI MCP tools and SQL-92 filtered Agent SSE streaming.'}
+              ? '共享池 B StreamLog 统一承载 Kafka（压缩/事务/SCRAM/Multi-Raft）与 RocketMQ 5.x（单口 NameServer+Broker/Tag/SQL92/延迟/半消息回查），叠加 aether mirror 双活防回环与 15 工具 AI MCP。'
+              : 'Shared Pool B StreamLog powers full Kafka (compression/Tx/SCRAM/Multi-Raft) & RocketMQ 5.x (NameServer+Broker/Tag/SQL-92/delay/Half-Tx) plus active-active aether mirror & 15 AI MCP tools.'}
           </p>
         </div>
       </div>
@@ -208,7 +209,7 @@ const p = isZh ? '/zh' : '';
     <div class="container">
       <div class="section-header">
         <div class="eyebrow">{isZh ? '全协议兼容矩阵' : 'Universal Protocol Matrix'}</div>
-        <h2>{isZh ? '九大主流协议原生 GA，单口自动嗅探零冲突' : '9 Production Protocols. Single-Port Auto-Sniffing.'}</h2>
+        <h2>{isZh ? '十大主流协议原生 GA，双池统一内核零回归' : '10 Production Protocols. One Unified Dual-Pool Kernel.'}</h2>
         <p>
           {isZh
             ? '所有协议共享同一无共享多核内核，任何协议写入的消息均可被其他任意协议实时消费，彻底消灭外部 Bridge 的双倍落盘与延迟放大。'

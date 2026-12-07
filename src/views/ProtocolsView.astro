@@ -11,19 +11,19 @@ const p = isZh ? '/zh' : '';
 ---
 
 <BaseLayout
-  title={isZh ? '全 9 大协议兼容矩阵与零拷贝互通' : '9-Protocol Matrix & Cross-Protocol Interoperability'}
-  description={isZh ? 'AetherMQ 原生支持 AMQP 0-9-1、AMQP 1.0/JMS、MQTT 3.1.1/5.0、IBM MQ FAP/REST、Kafka、OpenWire、STOMP 与 AetherWire 并实现内核级零拷贝互通。' : 'Native support for AMQP 0-9-1, AMQP 1.0/JMS, MQTT 3.1.1/5.0, IBM MQ FAP/REST, Kafka Wire, OpenWire, STOMP 1.2, and AetherWire with zero-copy kernel interop.'}
+  title={isZh ? '全 10 大协议兼容矩阵与零拷贝互通' : '10-Protocol Matrix & Cross-Protocol Interoperability'}
+  description={isZh ? 'AetherMQ 原生支持 AMQP 0-9-1/Streams、AMQP 1.0/JMS、MQTT 3.1.1/5.0、IBM MQ FAP/REST、Kafka、RocketMQ 4.x/5.x、OpenWire、STOMP 与 AetherWire 并实现内核级零拷贝互通。' : 'Native support for AMQP 0-9-1/Streams, AMQP 1.0/JMS, MQTT 3.1.1/5.0, IBM MQ FAP/REST, Kafka Wire, RocketMQ 4.x/5.x, OpenWire, STOMP 1.2, and AetherWire with zero-copy kernel interop.'}
   locale={locale}
   activeNav="protocols"
 >
   <section class="page-hero">
     <div class="container">
-      <div class="eyebrow"><span class="dot"></span>{isZh ? '全 9 协议 GA · 单口自动嗅探' : '9 GA Protocols · Single-Port Auto-Sniff'}</div>
-      <h1>{isZh ? '一套内核，无损兼容所有主流企业与 IoT 协议' : 'Every Major Messaging Protocol, Native in One Kernel'}</h1>
+      <div class="eyebrow"><span class="dot"></span>{isZh ? '全 10 协议 GA · 双池顺序 WAL · 单口自动嗅探' : '10 GA Protocols · Dual-Pool WAL · Single-Port Auto-Sniff'}</div>
+      <h1>{isZh ? '一套内核，无损兼容所有主流企业队列、IoT 与流协议' : 'Every Major Messaging & Streaming Protocol, Native in One Kernel'}</h1>
       <p class="lead">
         {isZh
-          ? '无论是存量银行 IBM MQ / ActiveMQ / RabbitMQ 应用，还是全新 MQTT 5.0 车联网与高并发 Kafka/AI 流水线，无需更换客户端即可直连并实现跨协议零拷贝互通。'
-          : 'Connect unmodified RabbitMQ, Qpid JMS, IBM MQ, ActiveMQ, MQTT 5, and Kafka clients directly to AetherMQ — with zero-copy cross-protocol routing and zero external bridge processes.'}
+          ? '无论是存量银行 IBM MQ / ActiveMQ / RabbitMQ 应用，还是高并发 Kafka / RocketMQ 5.x 流式业务与 MQTT 5.0 车联网，无需更换客户端即可直连并实现跨协议零拷贝互通。'
+          : 'Connect unmodified RabbitMQ, Qpid JMS, IBM MQ, ActiveMQ, MQTT 5, Kafka, and RocketMQ clients directly to AetherMQ — with zero-copy cross-protocol routing and zero external bridge processes.'}
       </p>
     </div>
   </section>
@@ -88,11 +88,11 @@ const p = isZh ? '/zh' : '';
           </p>
         </div>
         <div class="card">
-          <h3>Kafka Wire ↔ AetherWire / Queues</h3>
+          <h3>Kafka ↔ RocketMQ 5.x ↔ AMQP Streams</h3>
           <p>
             {isZh
-              ? 'Kafka Topic 在统一命名空间中映射为 KAFKA.<topic>，Flink/CDC 写入的数据可直接被 AetherWire 以千万级向量批量帧极速拉取。'
-              : 'Kafka topics map directly to KAFKA.<topic> in the unified namespace, allowing Kafka producers to feed AetherWire or enterprise queue consumers natively.'}
+              ? '三者零复制共享同一池 B StreamLogStore（.slog + 48B .cqi）：RocketMQ 写入的业务事件可被 Kafka 消费组与 AMQP Stream 实时同位移拉取，并支持 O(1) 全局 Key/MsgId 检索与 aether mirror 双活同步。'
+              : 'All three protocols share one Pool B StreamLogStore (.slog + 48B .cqi): events produced via RocketMQ are immediately readable by Kafka Consumer Groups and AMQP Stream clients with O(1) Key/MsgId search and active-active aether mirror.'}
           </p>
         </div>
       </div>

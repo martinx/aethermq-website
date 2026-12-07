@@ -19,10 +19,10 @@ const pillars = [
   },
   {
     icon: '💾',
-    title: isZh ? '双模顺序 WAL + Linux io_uring O_DIRECT' : 'Dual-Mode Sequential WAL + io_uring',
+    title: isZh ? '双池隔离顺序 WAL（池 A 队列 + 池 B 流日志）' : 'Dual-Pool Sequential WAL (Pool A Queues + Pool B StreamLog)',
     body: isZh
-      ? '无论运行 1 个还是 10,000 个队列，单块 NVMe 上仅维护纯顺序追加流；自适应 Group Commit 实现微秒级 RPO=0 刷盘，Linux 下自动优选 io_uring v2 + O_DIRECT + fallocate。'
-      : 'All queues share sequential append-only WAL streams with adaptive Group Commit and CRC32C checksums. Automatically engages Linux io_uring v2 + O_DIRECT + fallocate for deterministic latency.',
+      ? '池 A 专攻极速队列 WAL（io_uring v2 + O_DIRECT + 消费即回收），池 B StreamLogStore（.slog + 48B .cqi + O(1) Key/MsgId 索引）统一承载 Kafka、RocketMQ 与 AMQP Stream 的无限回溯、4 算法压缩、Retention 淘汰与 Log Compaction，物理隔离 0% 性能回归。'
+      : 'Pool A delivers ultra-fast io_uring O_DIRECT Queue WAL while Pool B StreamLogStore (.slog + 48B .cqi + O(1) Key/MsgId index) powers Kafka, RocketMQ & AMQP Stream replay, 4-codec compression, retention GC, and compaction with zero regression.',
   },
   {
     icon: '❄️',
@@ -33,10 +33,10 @@ const pillars = [
   },
   {
     icon: '🛡️',
-    title: isZh ? 'Multi-Raft 高可用与 186 ms 自动切主' : 'Shard-Group Multi-Raft HA',
+    title: isZh ? 'Multi-Raft 高可用、在线扩缩容与 aether mirror 双活' : 'Multi-Raft HA, Online ConfChange & Active-Active Mirror',
     body: isZh
-      ? 'Group 0 元数据与多组 Data Shard-Groups 并行复制，提供 quorum-ram（高速 RPO=0）与 quorum-disk（全机房断电 RPO=0）两档模式，SIGKILL 实测 186 ms 自动选主恢复。'
-      : 'Parallel Group 0 Metadata + Data Shard-Groups supporting both quorum-ram and quorum-disk RPO=0 durability, achieving 186 ms automatic failover under SIGKILL chaos testing.',
+      ? 'Group 0 与数据分片组并行复制（186 ms SIGKILL 自动切主），支持运行时在线 Add/Remove 节点扩缩容与 Graceful Step-Down；内置 aether mirror 跨集群异步容灾与基于 x-aether-mirror-origin 的同城双活防回环引擎。'
+      : 'Parallel Group 0 + Data Shard-Groups (186 ms SIGKILL failover) with online ConfChange scale-out/in, Graceful Step-Down, and built-in aether mirror cross-DC replication with active-active loop prevention.',
   },
   {
     icon: '🔐',
@@ -61,10 +61,10 @@ const pillars = [
   },
   {
     icon: '👮',
-    title: isZh ? '统一账密 / API Token / JWT + 五维 ACL 与无锁限流' : 'Auth, API Tokens, JWT, 5-Dim ACL & Atomic Quotas',
+    title: isZh ? '统一 SCRAM-SHA-256/512、HMAC ACL、Token/JWT 与无锁限流' : 'SCRAM-SHA-256/512, HMAC ACL, Tokens/JWT & Atomic Quotas',
     body: isZh
-      ? '全 9 协议统一认证（含 Kafka SASL PLAIN & OpenWire）：PBKDF2 账密、amq_tok_* 作用域令牌（权限交集与一键踢断）、HS256 JWT（含 sub 声明）、五维资源 ACL、无锁原子速率/连接限流与 PG 版本回滚。'
-      : 'Unified auth across all 9 protocols (incl. Kafka SASL PLAIN & OpenWire): PBKDF2 passwords, scoped amq_tok_* API Tokens, HS256 JWT (sub claims), 5-dim Resource ACLs, lock-free atomic rate/conn quotas & PG rollback.',
+      ? '全 10 协议统一安全底座：Kafka SASL PLAIN / SCRAM-SHA-256 / 512（零明文复用 PBKDF2）、RocketMQ AccessKey HMAC-SHA1、amq_tok_* 作用域令牌、HS256 JWT、五维资源 ACL（含显式拒绝与 CIDR 白名单）及无锁原子限流。'
+      : 'Unified security across all 10 protocols: Kafka SASL PLAIN & SCRAM-SHA-256/512 (zero plaintext via PBKDF2), RocketMQ HMAC-SHA1 ACL, scoped amq_tok_* tokens, HS256 JWT, 5-dim Resource ACLs & lock-free atomic quotas.',
   },
   {
     icon: '🩺',
@@ -96,7 +96,7 @@ const pillars = [
       <p class="lead">
         {isZh
           ? '不靠堆砌外围组件拼凑企业特性——持久化、高可用、事务、多协议、安全审计、动态插件与商业管控台全部原生构建在同一个纯 Rust 二进制之中。'
-          : 'No fragile sidecars or bolted-on plugins. Persistence, Multi-Raft HA, XA transactions, 9 protocols, RBAC, PostgreSQL versioning, and a 10-module Console ship inside one self-contained Rust binary.'}
+          : 'No fragile sidecars or bolted-on plugins. Dual-Pool persistence, Multi-Raft HA + ConfChange, active-active Mirror, XA & Kafka/RocketMQ transactions, 10 protocols, SCRAM/RBAC, Webhook alerts, and a commercial Console ship inside one self-contained Rust binary.'}
       </p>
     </div>
   </section>
@@ -114,7 +114,7 @@ const pillars = [
       </div>
 
       <div style="text-align:center;margin-top:46px;display:flex;justify-content:center;gap:14px;flex-wrap:wrap;">
-        <a href={`${p}/protocols`} class="btn btn-primary">{isZh ? '查看全 9 协议矩阵' : 'Explore 9-Protocol Matrix'} →</a>
+        <a href={`${p}/protocols`} class="btn btn-primary">{isZh ? '查看全 10 协议矩阵' : 'Explore 10-Protocol Matrix'} →</a>
         <a href={`${p}/benchmarks`} class="btn btn-secondary">{isZh ? '查看实测性能数据' : 'See Verified Benchmarks'}</a>
       </div>
     </div>
