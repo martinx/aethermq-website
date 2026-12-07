@@ -19,15 +19,17 @@ export const DOCS_EN_PART1: Record<string, DocContent> = {
           label: 'Shell — Launch AetherMQ',
           body: `chmod +x ./aether
 ./aether serve \\
+  --shards 4 \\
   --data-dir ./aether-data \\
-  --listen 0.0.0.0:5672 \\
-  --mqtt-listen 0.0.0.0:1883 \\
-  --kafka-listen 0.0.0.0:9092 \\
-  --rest-listen 0.0.0.0:9443 \\
+  --sync-mode async \\
+  --bind 0.0.0.0:5672 \\
+  --mqtt-bind 0.0.0.0:1883 \\
+  --kafka-bind 0.0.0.0:9092 \\
+  --rest-bind 0.0.0.0:9443 \\
   --max-connections 10000
 
-# Verify health & OS preflight diagnostics
-curl -s http://127.0.0.1:9443/api/v1/system | jq '{version, protocols, preflight_warnings}'`,
+# Verify health, OS telemetry & Preflight diagnostics
+curl -s http://127.0.0.1:9443/api/v1/system | jq '{preflight, preflight_auto_fixes, preflight_warnings}'`,
         },
         callout: {
           type: 'tip',
@@ -42,16 +44,17 @@ curl -s http://127.0.0.1:9443/api/v1/system | jq '{version, protocols, preflight
         ],
         code: {
           label: 'Shell — Publish, Browse & Consume',
-          body: `# 1. Publish a JSON event
+          body: `# 1. Publish a JSON event (with priority header)
 curl -s -X POST http://127.0.0.1:9443/api/v1/queues/orders.new/messages \\
   -H "Content-Type: application/json" \\
-  -d '{"payload":{"order_id":"ORD-9001","amount":199.5},"priority":7}'
+  -H "X-Aether-Priority: 7" \\
+  -d '{"order_id":"ORD-9001","amount":199.5}'
 
 # 2. Non-destructive browse (inspect without removing)
 curl -s "http://127.0.0.1:9443/api/v1/queues/orders.new/browse?limit=5" | jq
 
-# 3. Consume (destructive pop)
-curl -s -X POST "http://127.0.0.1:9443/api/v1/queues/orders.new/consume?limit=1" | jq`,
+# 3. Consume (destructive pop, optional wait_ms long-poll)
+curl -s -X DELETE "http://127.0.0.1:9443/api/v1/queues/orders.new/messages?wait_ms=1000" | jq`,
         },
       },
       {
@@ -81,9 +84,9 @@ conn.close()
           'No separate management plugin or Grafana stack is required to get started. Point your browser to `http://127.0.0.1:9443/` for the 10-module Web Console, or attach a zero-dependency terminal dashboard over SSH:',
         ],
         bullets: [
-          'Web Console (`http://127.0.0.1:9443/`): Overview metrics, Preflight warning banner, Queue Explorer, Live Publish/Browse, MQTT Lens, API Tokens, Audit Trail, and Cluster topology.',
+          'Web Console (`http://127.0.0.1:9443/console`): Overview metrics, Preflight warning banner, Queue Explorer, Live Publish/Browse, MQTT Lens, API Tokens, Audit Trail, and Cluster topology.',
           'SSH TUI (`./aether top --url http://127.0.0.1:9443`): Live throughput, P99 latency, queue depth, RSS memory, and Preflight status right inside your terminal.',
-          'CLI Control (`./aether ctl queues list`): Scriptable fleet management for CI/CD and shell automation.',
+          'CLI Control (`./aether ctl queues` / `./aether ctl stats`): Scriptable fleet management for CI/CD and shell automation.',
         ],
         callout: {
           type: 'note',
@@ -130,7 +133,16 @@ conn.close()
   -v /mnt/nvme/aether-data:/var/lib/aether \\
   -v /etc/aether/aether.json:/etc/aether/aether.json:ro \\
   -p 5672:5672 -p 1883:1883 -p 9092:9092 -p 9443:9443 \\
-  aethermq/aether:1.0 serve --config /etc/aether/aether.json --data-dir /var/lib/aether`,
+  aethermq/aether:1.0 serve \\
+    --shards 4 \\
+    --data-dir /var/lib/aether \\
+    --sync-mode sync \\
+    --bind 0.0.0.0:5672 \\
+    --mqtt-bind 0.0.0.0:1883 \\
+    --kafka-bind 0.0.0.0:9092 \\
+    --rest-bind 0.0.0.0:9443 \\
+    --auth-required \\
+    --config /etc/aether/aether.json`,
         },
       },
       {
@@ -146,7 +158,7 @@ Wants=network-online.target
 Type=simple
 User=aether
 Group=aether
-ExecStart=/usr/local/bin/aether serve --config /etc/aether/aether.json --data-dir /var/lib/aether
+ExecStart=/usr/local/bin/aether serve --shards 4 --data-dir /var/lib/aether --config /etc/aether/aether.json --auth-required
 Restart=on-failure
 RestartSec=2s
 LimitNOFILE=524288
@@ -344,18 +356,21 @@ WantedBy=multi-user.target`,
         code: {
           label: 'Shell — 3-Node Multi-Raft Cluster Bootstrap',
           body: `# Node 1 (10.0.1.11)
-aether serve --node-id 1 --raft-listen 10.0.1.11:7000 \\
-  --peers 1=10.0.1.11:7000,2=10.0.1.12:7000,3=10.0.1.13:7000 \\
+aether serve --node-id 1 --raft-bind 10.0.1.11:7001 \\
+  --raft-peers 1=10.0.1.11:7001,2=10.0.1.12:7002,3=10.0.1.13:7003 \\
+  --raft-mode quorum-ram \\
   --data-dir /var/lib/aether --config /etc/aether/aether.json
 
 # Node 2 (10.0.1.12)
-aether serve --node-id 2 --raft-listen 10.0.1.12:7000 \\
-  --peers 1=10.0.1.11:7000,2=10.0.1.12:7000,3=10.0.1.13:7000 \\
+aether serve --node-id 2 --raft-bind 10.0.1.12:7002 \\
+  --raft-peers 1=10.0.1.11:7001,2=10.0.1.12:7002,3=10.0.1.13:7003 \\
+  --raft-mode quorum-ram \\
   --data-dir /var/lib/aether --config /etc/aether/aether.json
 
 # Node 3 (10.0.1.13)
-aether serve --node-id 3 --raft-listen 10.0.1.13:7000 \\
-  --peers 1=10.0.1.11:7000,2=10.0.1.12:7000,3=10.0.1.13:7000 \\
+aether serve --node-id 3 --raft-bind 10.0.1.13:7003 \\
+  --raft-peers 1=10.0.1.11:7001,2=10.0.1.12:7002,3=10.0.1.13:7003 \\
+  --raft-mode quorum-ram \\
   --data-dir /var/lib/aether --config /etc/aether/aether.json`,
         },
       },
@@ -374,12 +389,11 @@ aether serve --node-id 3 --raft-listen 10.0.1.13:7000 \\
         heading: 'Online Snapshot Backup & Restore',
         code: {
           label: 'Shell — Cluster Health & Snapshot Control',
-          body: `# Inspect Multi-Raft leader distribution and replication lag
-aether ctl cluster status --url https://10.0.1.11:9443
+          body: `# Inspect Multi-Raft leader distribution and replication state
+aether ctl --url https://10.0.1.11:9443 cluster
 
-# Trigger a consistent point-in-time snapshot
-curl -s -X POST https://10.0.1.11:9443/api/v1/cluster/snapshot \\
-  -H "Authorization: Bearer amq_tok_admin_..." | jq`,
+# Planned zero-downtime leader transfer before rolling maintenance
+aether ctl --url https://10.0.1.11:9443 transfer-leader --group 1 --target 2`,
         },
         callout: {
           type: 'warn',

@@ -60,10 +60,10 @@ const baseDocs = isZh ? '/zh/docs' : '/docs';
               <span>Shell</span>
               <button type="button" class="copy-btn" data-copy-target="hub-qs-cmd">{isZh ? '复制' : 'Copy'}</button>
             </div>
-            <pre id="hub-qs-cmd">{`./aether serve --data-dir ./data \\
-  --listen 0.0.0.0:5672 --rest-listen 0.0.0.0:9443
+            <pre id="hub-qs-cmd">{`./aether serve --shards 4 --data-dir ./data \\
+  --bind 0.0.0.0:5672 --rest-bind 0.0.0.0:9443
 
-# Open Web Console: http://127.0.0.1:9443/`}</pre>
+# Open Web Console: http://127.0.0.1:9443/console`}</pre>
           </div>
           <div class="qs-actions">
             <a href={`${baseDocs}/quickstart`} class="btn btn-primary btn-sm">

@@ -177,7 +177,7 @@ client.on('message', (topic, payload, packet) => {
       {
         heading: '16 字节小端帧头布局',
         paragraphs: [
-          'AetherWire v1 可直接复用 `:5672` 嗅探端口、`:5671` TLS 端口或本地 Unix Domain Socket（`--uds-path /run/aether.sock`）。首包发送 4 字节魔数 `AMQ1`（`0x41 0x4D 0x51 0x31`）即可零握手开销进入极速二进制通道。',
+          'AetherWire v1 可直接复用 `:5672` 嗅探端口、`:5671` TLS 端口或本地 Unix Domain Socket（`--uds /run/aether.sock`）。首包发送 4 字节魔数 `AMQ1`（`0x41 0x4D 0x51 0x31`）即可零握手开销进入极速二进制通道。',
         ],
         table: {
           headers: ['字节偏移', '类型', '字段名', '说明'],
@@ -226,7 +226,7 @@ with socket.create_connection(('127.0.0.1', 5672)) as s:
         callout: {
           type: 'note',
           title: '实测吞吐参考（4 vCPU · 256B · Batch64）',
-          text: '本机 UDS（`--uds-path`）：15.08M msg/s（Peak RAM）；TCP：12.87M msg/s（Peak RAM），开启 Async WAL 落盘仍可达 4.41M msg/s。',
+          text: '本机 UDS（`--uds`）：15.08M msg/s（Peak RAM）；TCP：12.87M msg/s（Peak RAM），开启 Async WAL 落盘仍可达 4.41M msg/s。',
         },
       },
     ],
@@ -339,23 +339,31 @@ kcat -C -b 127.0.0.1:9092 -t web.events -o beginning -c 1`,
         code: {
           label: 'Shell — 生成 PBKDF2 哈希并签发带限流的 API Token',
           body: `# 1. 为 aether.json 生成高强度 PBKDF2-HMAC-SHA256 密码哈希
-aether hash-password --password "ChangeMe-Prod-2026!"
+aether hash-password "ChangeMe-Prod-2026!"
 
-# 2. 签发一枚绑定 MQTT 协议、内网 CIDR、五维 ACL 与速率限流的 API Token
-curl -s -X POST https://127.0.0.1:9443/api/v1/auth/tokens \\
+# 2. 使用账密登录换取 HS256 JWT（内含标准 sub、ACL 与配额声明）
+curl -s -X POST http://127.0.0.1:9443/api/v1/auth/login \\
+  -H "Content-Type: application/json" \\
+  -d '{"username":"admin","password":"ChangeMe-Prod-2026!"}' | jq
+
+# 3. 签发一枚绑定 MQTT 协议、内网 CIDR、五维 ACL 与无锁限流的 API Token
+curl -s -X POST http://127.0.0.1:9443/api/v1/tokens \\
   -u admin:ChangeMe-Prod-2026! \\
   -H "Content-Type: application/json" \\
   -d '{
     "name": "iot-gateway-east",
-    "expires_in_secs": 2592000,
+    "roles": ["developer"],
+    "ttl_secs": 2592000,
     "allow_publish": ["iot/east/#"],
     "allow_consume": ["cmd/east/#"],
+    "allow_browse": ["iot/east/#"],
     "deny_resources": ["iot/east/admin/#"],
     "allowed_protocols": ["mqtt"],
     "allowed_cidrs": ["10.40.0.0/16"],
-    "quotas": {
+    "quota": {
       "max_connections": 500,
       "max_publish_msg_per_sec": 5000,
+      "publish_burst": 8000,
       "max_publish_bytes_per_sec": 10485760,
       "max_message_bytes": 65536
     }
@@ -397,12 +405,12 @@ curl -s -X POST https://127.0.0.1:9443/api/v1/auth/tokens \\
         ],
         code: {
           label: 'Shell — 查看审计版本与一键回滚',
-          body: `# 查询最近 10 次配置变更版本
-curl -s https://127.0.0.1:9443/api/v1/audit/revisions?limit=10 \\
+          body: `# 查询最近 10 次配置变更版本快照
+curl -s "http://127.0.0.1:9443/api/v1/versions?limit=10" \\
   -H "Authorization: Bearer amq_tok_admin_..." | jq
 
 # 将配置回滚至第 42 号历史版本
-curl -s -X POST https://127.0.0.1:9443/api/v1/audit/rollback/42 \\
+curl -s -X POST http://127.0.0.1:9443/api/v1/versions/42/rollback \\
   -H "Authorization: Bearer amq_tok_admin_..." | jq`,
         },
       },
@@ -439,13 +447,13 @@ curl -s -X POST https://127.0.0.1:9443/api/v1/audit/rollback/42 \\
         code: {
           label: 'Shell — 纯终端日常巡检与运维命令',
           body: `# 无需浏览器，通过 SSH 直接启动实时运维仪表盘
-aether top --url http://127.0.0.1:9443 --token "$AETHER_ADMIN_TOKEN"
+aether top --url http://127.0.0.1:9443 --user admin --pass 'ChangeMe-Prod-2026!'
 
 # 脚本化管理指令
-aether ctl system status
-aether ctl queues list --sort depth
-aether ctl queues purge dead.letters --confirm
-aether ctl tokens list
+aether ctl --url http://127.0.0.1:9443 stats
+aether ctl --url http://127.0.0.1:9443 queues
+aether ctl --url http://127.0.0.1:9443 purge dead.letters
+aether ctl validate-config /etc/aether/aether.json
 
 # 抓取 Prometheus 核心指标
 curl -s http://127.0.0.1:9443/metrics | grep -E "aether_(messages|connections|rss)"`,
@@ -514,7 +522,7 @@ curl -s http://127.0.0.1:9443/metrics | grep -E "aether_(messages|connections|rs
         code: {
           label: 'Shell — 订阅带 SQL 过滤的实时 SSE 事件流',
           body: `curl -N -H "Authorization: Bearer amq_tok_agent_..." \\
-  "http://127.0.0.1:9443/api/v1/queues/alerts.prod/sse?selector=severity%3D'critical'&max_events=20&timeout_ms=15000"`,
+  "http://127.0.0.1:9443/api/v1/queues/alerts.prod/stream?selector=severity%3D'critical'&max_events=20&timeout_ms=15000"`,
         },
         callout: {
           type: 'tip',

@@ -19,15 +19,17 @@ export const DOCS_ZH_PART1: Record<string, DocContent> = {
           label: 'Shell — 启动 AetherMQ',
           body: `chmod +x ./aether
 ./aether serve \\
+  --shards 4 \\
   --data-dir ./aether-data \\
-  --listen 0.0.0.0:5672 \\
-  --mqtt-listen 0.0.0.0:1883 \\
-  --kafka-listen 0.0.0.0:9092 \\
-  --rest-listen 0.0.0.0:9443 \\
+  --sync-mode async \\
+  --bind 0.0.0.0:5672 \\
+  --mqtt-bind 0.0.0.0:1883 \\
+  --kafka-bind 0.0.0.0:9092 \\
+  --rest-bind 0.0.0.0:9443 \\
   --max-connections 10000
 
 # 查看运行状态与启动期内核 Preflight 自检报告
-curl -s http://127.0.0.1:9443/api/v1/system | jq '{version, protocols, preflight_warnings}'`,
+curl -s http://127.0.0.1:9443/api/v1/system | jq '{preflight, preflight_auto_fixes, preflight_warnings}'`,
         },
         callout: {
           type: 'tip',
@@ -42,16 +44,17 @@ curl -s http://127.0.0.1:9443/api/v1/system | jq '{version, protocols, preflight
         ],
         code: {
           label: 'Shell — 发布 / 浏览 / 消费',
-          body: `# 1. 发布一条 JSON 消息
+          body: `# 1. 发布一条 JSON 消息（附带优先级头）
 curl -s -X POST http://127.0.0.1:9443/api/v1/queues/orders.new/messages \\
   -H "Content-Type: application/json" \\
-  -d '{"payload":{"order_id":"ORD-9001","amount":199.5},"priority":7}'
+  -H "X-Aether-Priority: 7" \\
+  -d '{"order_id":"ORD-9001","amount":199.5}'
 
 # 2. 无损浏览（查看队列内容但不出队）
 curl -s "http://127.0.0.1:9443/api/v1/queues/orders.new/browse?limit=5" | jq
 
-# 3. 消费一条消息
-curl -s -X POST "http://127.0.0.1:9443/api/v1/queues/orders.new/consume?limit=1" | jq`,
+# 3. 消费一条消息（支持 wait_ms 长轮询）
+curl -s -X DELETE "http://127.0.0.1:9443/api/v1/queues/orders.new/messages?wait_ms=1000" | jq`,
         },
       },
       {
@@ -81,9 +84,9 @@ conn.close()
           '无需额外安装插件或搭建外部监控套件即可获得开箱即用的生产可观测性：',
         ],
         bullets: [
-          'Web 管控台（`http://127.0.0.1:9443/`）：包含 10 大运维模块——实时大盘、Preflight 告警横幅、队列浏览器、在线收发测试、MQTT 透镜、API Token 管理、审计回滚与集群拓扑。',
+          'Web 管控台（`http://127.0.0.1:9443/console`）：包含 10 大运维模块——实时大盘、Preflight 告警横幅、队列浏览器、在线收发测试、MQTT 透镜、API Token 管理、审计回滚与集群拓扑。',
           'SSH 终端监控（`./aether top --url http://127.0.0.1:9443`）：纯终端实时查看吞吐、P99 延迟、队列深度、RSS 内存与自检告警。',
-          '脚本化 CLI（`./aether ctl queues list`）：适合 CI/CD 与自动化运维脚本直接集成。',
+          '脚本化 CLI（`./aether ctl queues` / `./aether ctl stats`）：适合 CI/CD 与自动化运维脚本直接集成。',
         ],
         callout: {
           type: 'note',
@@ -130,7 +133,16 @@ conn.close()
   -v /mnt/nvme/aether-data:/var/lib/aether \\
   -v /etc/aether/aether.json:/etc/aether/aether.json:ro \\
   -p 5672:5672 -p 1883:1883 -p 9092:9092 -p 9443:9443 \\
-  aethermq/aether:1.0 serve --config /etc/aether/aether.json --data-dir /var/lib/aether`,
+  aethermq/aether:1.0 serve \\
+    --shards 4 \\
+    --data-dir /var/lib/aether \\
+    --sync-mode sync \\
+    --bind 0.0.0.0:5672 \\
+    --mqtt-bind 0.0.0.0:1883 \\
+    --kafka-bind 0.0.0.0:9092 \\
+    --rest-bind 0.0.0.0:9443 \\
+    --auth-required \\
+    --config /etc/aether/aether.json`,
         },
       },
       {
@@ -146,7 +158,7 @@ Wants=network-online.target
 Type=simple
 User=aether
 Group=aether
-ExecStart=/usr/local/bin/aether serve --config /etc/aether/aether.json --data-dir /var/lib/aether
+ExecStart=/usr/local/bin/aether serve --shards 4 --data-dir /var/lib/aether --config /etc/aether/aether.json --auth-required
 Restart=on-failure
 RestartSec=2s
 LimitNOFILE=524288
@@ -344,18 +356,21 @@ WantedBy=multi-user.target`,
         code: {
           label: 'Shell — 3 节点 Multi-Raft 集群启动',
           body: `# 节点 1 (10.0.1.11)
-aether serve --node-id 1 --raft-listen 10.0.1.11:7000 \\
-  --peers 1=10.0.1.11:7000,2=10.0.1.12:7000,3=10.0.1.13:7000 \\
+aether serve --node-id 1 --raft-bind 10.0.1.11:7001 \\
+  --raft-peers 1=10.0.1.11:7001,2=10.0.1.12:7002,3=10.0.1.13:7003 \\
+  --raft-mode quorum-ram \\
   --data-dir /var/lib/aether --config /etc/aether/aether.json
 
 # 节点 2 (10.0.1.12)
-aether serve --node-id 2 --raft-listen 10.0.1.12:7000 \\
-  --peers 1=10.0.1.11:7000,2=10.0.1.12:7000,3=10.0.1.13:7000 \\
+aether serve --node-id 2 --raft-bind 10.0.1.12:7002 \\
+  --raft-peers 1=10.0.1.11:7001,2=10.0.1.12:7002,3=10.0.1.13:7003 \\
+  --raft-mode quorum-ram \\
   --data-dir /var/lib/aether --config /etc/aether/aether.json
 
 # 节点 3 (10.0.1.13)
-aether serve --node-id 3 --raft-listen 10.0.1.13:7000 \\
-  --peers 1=10.0.1.11:7000,2=10.0.1.12:7000,3=10.0.1.13:7000 \\
+aether serve --node-id 3 --raft-bind 10.0.1.13:7003 \\
+  --raft-peers 1=10.0.1.11:7001,2=10.0.1.12:7002,3=10.0.1.13:7003 \\
+  --raft-mode quorum-ram \\
   --data-dir /var/lib/aether --config /etc/aether/aether.json`,
         },
       },
@@ -374,12 +389,11 @@ aether serve --node-id 3 --raft-listen 10.0.1.13:7000 \\
         heading: '集群状态巡检与在线快照',
         code: {
           label: 'Shell — 集群巡检与一致性快照',
-          body: `# 查看 Multi-Raft Leader 分布与复制延迟
-aether ctl cluster status --url https://10.0.1.11:9443
+          body: `# 查看 Multi-Raft Leader 分布与复制状态
+aether ctl --url https://10.0.1.11:9443 cluster
 
-# 触发在线一致性快照
-curl -s -X POST https://10.0.1.11:9443/api/v1/cluster/snapshot \\
-  -H "Authorization: Bearer amq_tok_admin_..." | jq`,
+# 滚动升级前执行计划内零停机切主
+aether ctl --url https://10.0.1.11:9443 transfer-leader --group 1 --target 2`,
         },
         callout: {
           type: 'warn',

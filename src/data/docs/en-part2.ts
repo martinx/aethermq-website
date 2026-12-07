@@ -177,7 +177,7 @@ client.on('message', (topic, payload, packet) => {
       {
         heading: '16-Byte Little-Endian Frame Layout',
         paragraphs: [
-          'AetherWire v1 runs on the standard `:5672` auto-sniff port, TLS `:5671`, or local Unix Domain Sockets (`--uds-path /run/aether.sock`). Connection handshake requires only sending the 4-byte magic prefix `AMQ1` (`0x41 0x4D 0x51 0x31`).',
+          'AetherWire v1 runs on the standard `:5672` auto-sniff port, TLS `:5671`, or local Unix Domain Sockets (`--uds /run/aether.sock`). Connection handshake requires only sending the 4-byte magic prefix `AMQ1` (`0x41 0x4D 0x51 0x31`).',
         ],
         table: {
           headers: ['Byte Offset', 'Width', 'Field', 'Description'],
@@ -226,7 +226,7 @@ with socket.create_connection(('127.0.0.1', 5672)) as s:
         callout: {
           type: 'note',
           title: 'Measured Throughput (4 vCPU, 256B Payload, Batch64)',
-          text: 'UDS (`--uds-path`): 15.08M msg/s peak RAM. Loopback/TCP: 12.87M msg/s peak RAM, 4.41M msg/s with Async WAL persistence enabled.',
+          text: 'UDS (`--uds`): 15.08M msg/s peak RAM. Loopback/TCP: 12.87M msg/s peak RAM, 4.41M msg/s with Async WAL persistence enabled.',
         },
       },
     ],
@@ -339,23 +339,31 @@ kcat -C -b 127.0.0.1:9092 -t web.events -o beginning -c 1`,
         code: {
           label: 'Shell — Hash Password & Mint a Scoped API Token',
           body: `# 1. Generate a PBKDF2-HMAC-SHA256 password hash for aether.json
-aether hash-password --password "ChangeMe-Prod-2026!"
+aether hash-password "ChangeMe-Prod-2026!"
 
-# 2. Mint a scoped API Token with 5-dim ACL + rate quotas
-curl -s -X POST https://127.0.0.1:9443/api/v1/auth/tokens \\
+# 2. Exchange username/password for an HS256 JWT (carrying structured sub + ACL + quota claims)
+curl -s -X POST http://127.0.0.1:9443/api/v1/auth/login \\
+  -H "Content-Type: application/json" \\
+  -d '{"username":"admin","password":"ChangeMe-Prod-2026!"}' | jq
+
+# 3. Mint a scoped API Token with 5-dim ACL + lock-free atomic rate quotas
+curl -s -X POST http://127.0.0.1:9443/api/v1/tokens \\
   -u admin:ChangeMe-Prod-2026! \\
   -H "Content-Type: application/json" \\
   -d '{
     "name": "iot-gateway-east",
-    "expires_in_secs": 2592000,
+    "roles": ["developer"],
+    "ttl_secs": 2592000,
     "allow_publish": ["iot/east/#"],
     "allow_consume": ["cmd/east/#"],
+    "allow_browse": ["iot/east/#"],
     "deny_resources": ["iot/east/admin/#"],
     "allowed_protocols": ["mqtt"],
     "allowed_cidrs": ["10.40.0.0/16"],
-    "quotas": {
+    "quota": {
       "max_connections": 500,
       "max_publish_msg_per_sec": 5000,
+      "publish_burst": 8000,
       "max_publish_bytes_per_sec": 10485760,
       "max_message_bytes": 65536
     }
@@ -397,12 +405,12 @@ curl -s -X POST https://127.0.0.1:9443/api/v1/auth/tokens \\
         ],
         code: {
           label: 'Shell — Inspect Audit Revisions & Rollback',
-          body: `# List recent configuration revisions
-curl -s https://127.0.0.1:9443/api/v1/audit/revisions?limit=10 \\
+          body: `# List recent configuration version snapshots
+curl -s "http://127.0.0.1:9443/api/v1/versions?limit=10" \\
   -H "Authorization: Bearer amq_tok_admin_..." | jq
 
-# Roll back configuration to revision 42
-curl -s -X POST https://127.0.0.1:9443/api/v1/audit/rollback/42 \\
+# Roll back configuration to version 42
+curl -s -X POST http://127.0.0.1:9443/api/v1/versions/42/rollback \\
   -H "Authorization: Bearer amq_tok_admin_..." | jq`,
         },
       },
@@ -439,13 +447,13 @@ curl -s -X POST https://127.0.0.1:9443/api/v1/audit/rollback/42 \\
         code: {
           label: 'Shell — Day-Two Terminal Operations',
           body: `# Live terminal dashboard (works over SSH with zero browser needed)
-aether top --url http://127.0.0.1:9443 --token "$AETHER_ADMIN_TOKEN"
+aether top --url http://127.0.0.1:9443 --user admin --pass 'ChangeMe-Prod-2026!'
 
 # CLI fleet administration
-aether ctl system status
-aether ctl queues list --sort depth
-aether ctl queues purge dead.letters --confirm
-aether ctl tokens list
+aether ctl --url http://127.0.0.1:9443 stats
+aether ctl --url http://127.0.0.1:9443 queues
+aether ctl --url http://127.0.0.1:9443 purge dead.letters
+aether ctl validate-config /etc/aether/aether.json
 
 # Scrape Prometheus metrics
 curl -s http://127.0.0.1:9443/metrics | grep -E "aether_(messages|connections|rss)"`,
@@ -514,7 +522,7 @@ curl -s http://127.0.0.1:9443/metrics | grep -E "aether_(messages|connections|rs
         code: {
           label: 'Shell — Filtered SSE Subscription for Agents',
           body: `curl -N -H "Authorization: Bearer amq_tok_agent_..." \\
-  "http://127.0.0.1:9443/api/v1/queues/alerts.prod/sse?selector=severity%3D'critical'&max_events=20&timeout_ms=15000"`,
+  "http://127.0.0.1:9443/api/v1/queues/alerts.prod/stream?selector=severity%3D'critical'&max_events=20&timeout_ms=15000"`,
         },
         callout: {
           type: 'tip',

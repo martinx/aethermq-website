@@ -61,10 +61,17 @@ const pillars = [
   },
   {
     icon: '👮',
-    title: isZh ? '5 角色标准 RBAC + PostgreSQL 配置版本回滚' : '5-Role RBAC + PG Config Version Rollback',
+    title: isZh ? '统一账密 / API Token / JWT + 五维 ACL 与无锁限流' : 'Auth, API Tokens, JWT, 5-Dim ACL & Atomic Quotas',
     body: isZh
-      ? '内置 super_admin / operator / developer / auditor / readonly 5 角色与 15 项细粒度权限；所有策略、拓扑、插件变更自动生成 PostgreSQL 版本快照，支持随时一键回滚。'
-      : 'Built-in 5 roles and 15 fine-grained permissions (including strict read-only auditor/viewer roles), TLS 1.3/mTLS hot-reload, and PostgreSQL audit/operation/config history with 1-click rollback.',
+      ? '全 9 协议统一认证（含 Kafka SASL PLAIN & OpenWire）：PBKDF2 账密、amq_tok_* 作用域令牌（权限交集与一键踢断）、HS256 JWT（含 sub 声明）、五维资源 ACL、无锁原子速率/连接限流与 PG 版本回滚。'
+      : 'Unified auth across all 9 protocols (incl. Kafka SASL PLAIN & OpenWire): PBKDF2 passwords, scoped amq_tok_* API Tokens, HS256 JWT (sub claims), 5-dim Resource ACLs, lock-free atomic rate/conn quotas & PG rollback.',
+  },
+  {
+    icon: '🩺',
+    title: isZh ? '启动期 OS/内核 Preflight 自检与自动修复' : 'Startup OS/Kernel Preflight & Auto-Remediation',
+    body: isZh
+      ? '启动瞬间自动抬高 Soft RLIMIT_NOFILE，并探测 Linux io_uring seccomp、memlock、somaxconn、cgroup 内存/Swap、overlayfs 与 TLS 证书 30 天到期风险，直出管控台黄色告警横幅与一键修复命令。'
+      : 'Automatically raises soft RLIMIT_NOFILE on boot and checks Linux io_uring seccomp, memlock, somaxconn, cgroup RAM/Swap, overlayfs & 30-day TLS expiry—surfaced with 1-click Copy Fix banners in Console & TUI.',
   },
   {
     icon: '🤖',
